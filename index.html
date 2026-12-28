@@ -1957,7 +1957,7 @@ function delegate(done){
     const e=EVENTS[q.id],ch=typeof e.choices==='function'?e.choices(q):e.choices;if(!ch||!ch.length||(q.ship!=null&&!sh))continue;
     let c=clamp(bestChoice(q),0,ch.length-1);if(ch.length>1&&Math.random()>(0.6+0.08*h.skill)*Math.min(1.05,kDrive(d)))c=pick([...ch.keys()].filter(k=>k!==c));
     const [res,tone]=ch[c][2](st,sh,q);fix();addLog(DNAME[d]+' on "'+q.title+'": '+ch[c][0]+'. '+res,tone,'meet');
-    done.push({d,t:q.title,c:ch[c][0],r:res,tone});
+    done.push({d,t:q.title,c:ch[c][0],r:res,tone,info:ch.length<2});
   }
 }
 function poolHtml(d){return showPool===d?`<div class="setting"><h3>Candidates</h3>${headPool(d).map((c,i)=>`<div class="crew-row"><div class="ship-head"><div><div class="who">${esc(c.name)}</div><div class="facts"><span>${c.nat}</span><span><b>${c.yrs} yrs</b> experience</span><span>Salary <b class="num">${fm(c.pay)}</b>/mo</span></div></div>${stars(c.skill)}</div><p class="muted small remark">“${esc(c.note)}”</p><div class="actions"><button type="button" class="btn primary" data-a="appoint" data-v="${d}:${i}">Appoint · RM 30k fee</button></div></div>`).join('')}</div>`:''}
@@ -2016,7 +2016,7 @@ const shK=sh=>sh.kp||(sh.kp=KP0());
 function kpiUp(o){const K=o.kpi;K.t={...kpiDefs(),...K.t};K.w=K.w||{};K.trend=K.trend||{};K.log=K.log||{};K.dec=K.dec||{}}
 const kW=k=>(st.kpi.w&&st.kpi.w[k])||1;
 function kLog(done,m){done.forEach(x=>{const K=st.kpi,l=K.log[x.d]||(K.log[x.d]=[]),c=K.dec[x.d]||(K.dec[x.d]={g:0,b:0,n:0});
-  if(x.r){if(x.tone==='good')c.g++;else if(x.tone==='bad')c.b++;else c.n++}
+  if(x.r&&!x.info){if(x.tone==='good')c.g++;else if(x.tone==='bad')c.b++;else c.n++}
   l.unshift({m,t:x.r?x.t+': '+x.c+'.':x.c,r:x.r||'',tone:x.r?x.tone:''});K.log[x.d]=l.slice(0,15)})}
 function kTrend(d,m){const K=st.kpi,l=(K.trend[d]||[]).filter(x=>x.hid===st.heads[d].id),v={};KPI[d].forEach(x=>{const r=m[x.k];v[x.k]=r[1]?+(r[0]/r[1]).toFixed(2):null});l.push({m:st.m,hid:st.heads[d].id,s:kScore(d),v});K.trend[d]=l.slice(-12)}
 function kSpark(vals,line,fmt){
@@ -2063,7 +2063,7 @@ function kpiDetail(d){
   const tr=K.trend[d]||[],W=KPI[d].filter(x=>kVal(d,x)!=null).reduce((a,x)=>a+kW(x.k),0),dc=K.dec[d]||{g:0,b:0,n:0},past=K.hist.map(H=>[H.y,H.rows.find(r=>r.d===d)]).filter(x=>x[1]&&x[1].score!=null),[tt,tbl]=kTable(d),[dl,dw]=kDriveWhy(d),lg=K.log[d]||[];
   const worst=KPI[d].map(x=>({x,v:kVal(d,x)})).filter(o=>o.v!=null).map(o=>({...o,p:kPts(o.x,o.v)})).sort((a,b)=>a.p-b.p)[0];
   return back+`<section class="card"><div class="ship-head"><div style="min-width:0"><span class="chip">${DEPTS[d].t}</span><div class="ship-name" style="margin-top:8px">${esc(h.name)}</div>${stars(h.skill)}</div><div class="kscore"><b class="num ${sc==null?'':sc>=passMark()?'up':sc<floorMark()?'down':''}">${sc??'–'}</b><span class="pill ${cls}">${lbl}</span></div></div>${kBar(sc)}
-    ${worst&&worst.p<passMark()?`<div class="warnbox">Holding the score back: ${worst.x.t.toLowerCase()}. ${esc(KWHY[worst.x.k]())}</div>`:''}
+    ${worst&&worst.p<passMark()?`<div class="warnbox">Holding the score back: ${worst.x.t}. ${esc(KWHY[worst.x.k]())}</div>`:''}
     <div class="kpis k3">${kpi('Months measured',kMonths(d))}${kpi('Team drive',dl)}${kpi('Good / bad calls',dc.g+' / '+dc.b,dc.b>dc.g?'down':'')}</div><p class="muted small" style="margin:12px 0 0">${dw} Monthly pay ${fm(h.pay)}, team of ${st.staff[d]}.</p></section>
   <h2>Score trend</h2><section class="card">${kSpark(tr.map(x=>x.s),passMark(),n=>Math.round(n))}${tr.length>1?`<div class="range-ends muted small"><span>${mlabel(tr[0].m)}</span><span>Dashed line: pass mark ${passMark()}</span><span>${mlabel(tr[tr.length-1].m)}</span></div>`:''}${past.length?`<div class="facts" style="margin-top:10px">${past.map(([y,r])=>`<span>${y} score <b>${r.score}</b>${r.hid===h.id?'':' ('+esc(r.name)+')'}</span>`).join('')}</div>`:''}</section>
   <h2>How the score is made</h2>
