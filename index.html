@@ -1685,9 +1685,13 @@ function act(a,v){
   if(a==='deq'&&design){if(blocked(EQ[v],design.eng))return;design.eq=design.eq.includes(v)?design.eq.filter(x=>x!==v):design.eq.concat(v);render();return}
   if(a==='dyard'&&design){design.yard=v;render();return}
   if(a==='dflag'&&design){design.flag=v;render();return}
-  if(a==='build'){if(!design)return;const S=buildSpec(design.cls,design),dep=r10k(S.price*STAGES[0][2]);if(st.cash<dep)return;const cn=checkName(inputVal('nm-design'));if(!cn.ok){nameMsg={k:'d',t:cn.e};render();return}nameMsg=null;delete drafts['nm-design'];
-    capOut(dep);if(cn.n)st.used.push(cn.n);st.orders.push({id:st.nid++,cls:design.cls,price:S.price,paid:dep,left:S.months,total:S.months,stage:1,name:cn.n||null,spec:S,yardKey:S.yard});
-    addLog('Signed a newbuilding contract with the '+YARDS[S.yard].n+' for '+(cn.n||'a new '+CLS[design.cls].nama)+' ('+S.loa+' m, '+capTxt(design.cls,S.k)+') at '+fm(S.price)+'. 20% paid now, delivery in '+S.months+' months.','good','yard');design=null}
+  if(a==='dqty'&&design){design.n=clamp(dN()+(+v),1,10);confirmKey=null;nameMsg=null;render();return}
+  if(a==='build'){if(!design)return;const S=buildSpec(design.cls,design),B=nbSeries(S),n=B.n;if(st.cash<B.dep)return;
+    const names=[];for(let i=0;i<n;i++){const cn=checkName(inputVal('nm-d'+i));let e=cn.ok?'':cn.e;if(cn.n&&names.some(x=>x&&x.toLowerCase()===cn.n.toLowerCase()))e='You used this name twice.';if(e){nameMsg={k:'d'+i,t:e};confirmKey=null;render();const el=document.getElementById('nm-d'+i);if(el)el.focus();return}names.push(cn.n)}
+    const key='build'+n+':'+B.tot;if(n>1&&confirmKey!==key){confirmKey=key;render();return}
+    confirmKey=null;nameMsg=null;names.forEach(x=>{if(x)st.used.push(x)});const fin=names.map(x=>x||(n>1?freeName():null));for(let i=0;i<10;i++)delete drafts['nm-d'+i];
+    capOut(B.dep);fin.forEach((nm,i)=>st.orders.push({id:st.nid++,cls:design.cls,price:B.each,paid:B.dep1,left:S.months+i,total:S.months+i,stage:1,name:nm,spec:{...S,eq:[...S.eq]},yardKey:S.yard}));
+    addLog('Signed a newbuilding contract with the '+YARDS[S.yard].n+' for '+(n>1?n+' sister ships, '+CLS[design.cls].nama+' ('+fin.join(', ')+')':(fin[0]||'a new '+CLS[design.cls].nama))+' ('+S.loa+' m, '+capTxt(design.cls,S.k)+') at '+fm(B.tot)+(n>1?' in total':'')+'. 20% paid now, '+(n>1?'first delivery in '+S.months+' months, then one every month.':'delivery in '+S.months+' months.'),'good','yard');design=null}
   if(a==='renameStart'){renaming=+v;nameMsg=null;render();const el=document.getElementById('rn-'+v);if(el){el.focus();el.select()}return}
   if(a==='renameCancel'){renaming=null;nameMsg=null;render();return}
   if(a==='rename'){const sh=shipById(+v);if(!sh)return;const raw=inputVal('rn-'+v);if(raw.trim().toLowerCase()===sh.name.toLowerCase()){renaming=null;render();return}const cn=checkName(raw);if(!cn.ok||!cn.n){nameMsg={k:'r'+v,t:cn.e||'Type a name first.'};render();return}const old=sh.name;sh.name=cn.n;st.used.push(cn.n);renaming=null;nameMsg=null;addLog(old+' renamed '+cn.n+'. Flag registry fee RM 15k.','');spend('port',15000)}
@@ -2645,17 +2649,22 @@ function stageNow(o){
   if(!o.total)return 'Under construction';const i=o.stage||1,done=STAGES[i-1][0],nx=STAGES[i];
   return done+' · next: '+nx[0]+' ('+fm(i===STAGES.length-1?o.price-o.paid:o.price*nx[2])+')';
 }
+/* series order: sister ships get a discount and leave the yard one month apart */
+const dN=()=>design&&design.n||1;
+function freeName(){let n=shipName(),g=0;while(nameTaken(n)&&g++<50)n=shipName();return n}
+function nbSeries(S){const n=dN(),off=Math.min(0.08,(n-1)*0.015),each=r10k((S.price-S.fee)*(1-off)+S.fee),dep1=r10k(each*STAGES[0][2]);return {n,off,each,dep1,tot:each*n,dep:dep1*n}}
 const safStars=saf=>clamp(1+Math.round(saf/0.6*4),1,5);
 function defaultDesign(cls){const seg=segOf(cls);return {cls,loa:LOA[cls][1],eng:'conv',eq:Object.keys(EQ).filter(k=>EQ[k].def&&(!EQ[k].segs||EQ[k].segs.includes(seg))),yard:'cn',flag:seg==='bunker'?'sg':seg==='offshore'?'my':'mh'}}
 const pct=v=>(v>0?'+':'')+Math.round(v*100)+'%';
 function loaRead(S,cls){return `<b class="num">${S.loa} m</b><span>${capTxt(cls,S.k)} · <span class="${S.k>1.005?'up':S.k<0.995?'down':''}">${Math.abs(S.k-1)<0.005?'standard size':pct(S.k-1)+' capacity'}</span></span>`}
 function designSum(S){
-  const d=design,dep=r10k(S.price*STAGES[0][2]),em=emOf({cls:d.cls,spec:S}),ss=safStars(S.saf);
+  const d=design,B=nbSeries(S),n=B.n,dep=B.dep,later=B.tot-dep,room=Math.max(0,st.cash-dep)+loanCap(),ck=confirmKey==='build'+n+':'+B.tot,em=emOf({cls:d.cls,spec:S}),ss=safStars(S.saf);
   return `<h3>Contract summary</h3>
-    <div class="pl" style="margin-top:10px"><div><span>Hull and machinery · ${YARDS[S.yard].n}</span><span class="num">${fm(S.hull)}</span></div><div><span>Engine and equipment</span><span class="num">${fm(S.eqc)}</span></div><div><span>Flag registration · ${FLAGS[S.flag].n}</span><span class="num">${fm(S.fee)}</span></div><div class="tot"><span>Contract price</span><span class="num">${fm(S.price)}</span></div></div>
-    <div class="kpis k3">${kpi('Earning power',pct(em-1),em>=1?'up':'down')}${kpi('Fuel per day',pct(S.fm-1),S.fm<=1?'up':'down')}${kpi('Safety rating',stars(ss))}${kpi('Build time',S.months+' months')}${kpi('Delivery',mlabel(st.m+S.months))}${kpi('Start condition',S.cond+'%')}</div>
+    <div class="pl" style="margin-top:10px"><div><span>Hull and machinery · ${YARDS[S.yard].n}</span><span class="num">${fm(S.hull)}</span></div><div><span>Engine and equipment</span><span class="num">${fm(S.eqc)}</span></div><div><span>Flag registration · ${FLAGS[S.flag].n}</span><span class="num">${fm(S.fee)}</span></div>${n>1?`<div><span>Series discount, ${(B.off*100).toFixed(1)}%</span><span class="num up">-${fm(S.price-B.each)}</span></div>`:''}<div class="tot"><span>${n>1?'Price per ship':'Contract price'}</span><span class="num">${fm(B.each)}</span></div>${n>1?`<div class="tot"><span>Total for ${n} ships</span><b class="num">${fm(B.tot)}</b></div>`:''}</div>
+    <div class="kpis k3">${kpi('Earning power',pct(em-1),em>=1?'up':'down')}${kpi('Fuel per day',pct(S.fm-1),S.fm<=1?'up':'down')}${kpi('Safety rating',stars(ss))}${kpi('Build time',S.months+' months')}${kpi(n>1?'First delivery':'Delivery',mlabel(st.m+S.months))}${n>1?kpi('Last delivery',mlabel(st.m+S.months+n-1)):''}${kpi('Start condition',S.cond+'%')}</div>
     <p class="muted small" style="margin:12px 0 0">Payments: ${STAGES.map(g=>`${Math.round(g[2]*100)}% ${g[0]==='Contract signed'?'now':'at '+g[0].toLowerCase()}`).join(', ')}. If cash is short at a stage, the bank finances the gap.</p>
-    <div class="actions"><button type="button" class="btn primary" data-a="build" ${st.cash<dep?'disabled':''} style="flex:1">${st.cash<dep?'Not enough cash for the '+fm(dep)+' deposit':'Sign contract · pay '+fm(dep)+' now'}</button><button type="button" class="btn" data-a="dcancel">Cancel</button></div>`;
+    ${later>room?`<div class="warnbox">You still owe the yard ${fm(later)} after signing, but cash and borrowing room cover only ${fm(room)} today. The rest becomes bank loan, unless the fleet earns it first.</div>`:''}
+    <div class="actions"><button type="button" class="btn primary" data-a="build" ${st.cash<dep?'disabled':''} style="flex:1">${st.cash<dep?'Not enough cash for the '+fm(dep)+' deposit':ck?'Confirm '+n+' ships · pay '+fm(dep)+' now':n>1?'Order '+n+' ships · pay '+fm(dep)+' now':'Sign contract · pay '+fm(dep)+' now'}</button><button type="button" class="btn" data-a="dcancel">Cancel</button></div>`;
 }
 function optBtn(a,v,on,t,d,price,dis){return `<button type="button" class="opt" data-a="${a}" data-v="${v}" aria-pressed="${on}" ${dis?'disabled':''}><b>${esc(t)}</b><span>${esc(d)}</span>${price?`<em>${price}</em>`:''}</button>`}
 function vDesigner(){
@@ -2674,7 +2683,8 @@ function vDesigner(){
   ${groups}
   <h2>Shipyard</h2><section class="card"><div class="opt-grid">${yards.map(([k,y])=>optBtn('dyard',k,d.yard===k,y.n,y.d,fm(nbPrice(d.cls)*hf*y.pm)+' · '+(y.mo+(S.k>1.06?1:0))+' months')).join('')}</div></section>
   <h2>Flag</h2><section class="card"><div class="opt-grid">${Object.entries(FLAGS).map(([k,f])=>optBtn('dflag',k,d.flag===k,f.n,f.d,fm(f.fee)+' registration')).join('')}</div></section>
-  <h2>Ship name</h2><section class="card" style="padding-top:4px">${nameInput('nm-design','Leave blank for an FX name','build|d|0')}</section>
+  <h2>How many ships</h2><section class="card"><div class="wage-row" style="padding-block:0"><div style="flex:1;min-width:150px"><b>Sister ships</b><div class="muted small">Order up to 10 of this design. Each extra ship cuts the price by 1.5%, up to 8%.</div></div><div class="stepper kst"><button type="button" data-a="dqty" data-v="-1" aria-label="Fewer ships" ${dN()<=1?'disabled':''}>−</button><b>${dN()}</b><button type="button" data-a="dqty" data-v="1" aria-label="More ships" ${dN()>=10?'disabled':''}>+</button></div></div></section>
+  <h2>${dN()>1?'Ship names':'Ship name'}</h2><section class="card" style="padding-top:4px">${Array.from({length:dN()},(_,i)=>nameInput('nm-d'+i,'Leave blank for an FX name','build|d'+i+'|0').replace('>Ship name<',dN()>1?'>Ship '+(i+1)+' · '+mlabel(st.m+S.months+i)+'<':'>Ship name<')).join('')}</section>
   <section class="card" id="d-sum">${designSum(S)}</section>`;
 }
 function orderCard(o){
@@ -2751,7 +2761,7 @@ function vSP(){
       <section class="help tip">Build a new ship your way.</section>
       ${types.length?`<div class="offers">${types.map(k=>{const c=CLS[k],L=LOA[k];return `<article class="card"><span class="chip">${SEG[c.seg]}</span><div class="route">${c.nama}</div>
         <div class="facts"><span>Standard <b>${capTxt(k,1)}</b></span><span>LOA <b>${L[0]===L[2]?L[1]+' m':L[0]+' to '+L[2]+' m'}</b></span><span>From <b class="num">${fm(nbPrice(k)*([...Object.values(YARDS)].filter(y=>!y.segs||y.segs.includes(c.seg)).reduce((a,y)=>Math.min(a,y.pm),9)))}</b></span></div>
-        <div class="actions"><button type="button" class="btn primary" data-a="design" data-v="${k}">Design and order</button></div></article>`}).join('')}</div>`
+        <div class="actions"><button type="button" class="btn primary" data-a="design" data-v="${k}">Design and order, 1 to 10 ships</button></div></article>`}).join('')}</div>`
       :'<section class="help">Open this division in <b>Company</b> before ordering ships for it.</section>'}`;
     }
   }
