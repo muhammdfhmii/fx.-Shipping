@@ -503,6 +503,12 @@ h2::after{display:none}
 .hq-card.is-cur{box-shadow:inset 0 0 0 2px var(--accent),var(--shadow)}
 .hq-card.is-view:not(.is-cur){box-shadow:inset 0 0 0 2px var(--accent-2),var(--shadow)}
 @media (prefers-reduced-motion:reduce){.btn,.btn-end{transition:none}}
+/* KPI detail and ship life */
+.kspark{display:block;width:100%;height:56px;margin:10px 0 4px}.kspark polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.kspark line{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.ktw{overflow-x:auto}.ktab{width:100%;border-collapse:collapse;font-size:13.5px}.ktab th,.ktab td{padding:9px 6px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.ktab thead th{border-top:0;color:var(--muted);font-weight:600;font-size:12px;vertical-align:bottom}.ktab th:first-child{text-align:left;padding-left:0;font-weight:700}.ktab th:last-child,.ktab td:last-child{padding-right:0}
+.lifebar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:14px 0 6px}.lifebar i{display:block;height:100%;background:var(--accent)}.lifebar i.mid{background:var(--warn)}.lifebar i.low{background:var(--bad)}
+.exitl{display:grid}.exitl>div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.exitl>div:first-child{border-top:0}
+.money.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* KPI scorecard */
 .p-bad{background:var(--bad-soft);color:var(--bad)}
 .kscore{display:grid;justify-items:end;gap:4px;flex:none}.kscore>b{font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em}
@@ -512,7 +518,7 @@ h2::after{display:none}
 .krows{display:grid;margin-top:12px}.krows>div{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.krows>div:first-child{border-top:0}
 .krows small{color:var(--muted);text-align:right}
 .kst b{min-width:58px}
-.kmini{display:grid;gap:12px}.kmini>div{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:12px;align-items:center}.kmini .kbar{margin:0}.kmini small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kmini span{min-width:0}.kmini>div>b{text-align:right}
+.kmini{display:grid;gap:12px}.kmini>div{cursor:pointer;display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:12px;align-items:center}.kmini .kbar{margin:0}.kmini small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kmini span{min-width:0}.kmini>div>b{text-align:right}
 .kyear{display:grid}.kyear>div{display:grid;grid-template-columns:minmax(0,1fr) 34px 92px;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.kyear>div:first-child{border-top:0}.kyear small{display:block;color:var(--muted);font-size:12px}.kyear .kb{text-align:right}.kyear .kf{grid-column:1/-1}
 .mdone{margin:0 0 14px}.mdone summary{cursor:pointer;margin-bottom:8px}.mdone .notes{margin:0}
 .sheet .kf .btn{width:100%}
@@ -737,7 +743,7 @@ const STAGES=[['Contract signed',0,0.2],['Steel cutting',0.25,0.1],['Keel laying
 const NOSPEC={k:1,fm:1,em:1,om:1,pm:1,vm:1,saf:0,dm:1,bd:1,eq:[],eng:'conv',loa:null,flag:null,yard:null};
 
 let drafts={};let st=null,tab='overview',confirmKey=null,startPlan='a',showPool=null,fleetTab='all',renaming=null,nameMsg=null,spTab='all',spMode='buy',design=null,mapReg='all',mapSel=null,mapFocus=null,fleetType='all',fleetView='cards',fleetFilt='all',fleetOpen=null,bulkSel=[],bo=null;
-const TABS=[['overview','Overview'],['kpi','KPI'],['meeting','Meeting'],['fleet','Fleet'],['map','Map'],['contracts','Contracts'],['depts','Departments'],['hr','HR & Office'],['hq','Office space'],['crewing','Crewing'],['crew','Crew List'],['safety','Safety'],['payroll','Crew Pay'],['sp','Buy & Sell'],['finance','Finance'],['company','Company']];
+const TABS=[['overview','Overview'],['kpi','KPI'],['meeting','Meeting'],['fleet','Fleet'],['life','Condition'],['map','Map'],['contracts','Contracts'],['depts','Departments'],['hr','HR & Office'],['hq','Office space'],['crewing','Crewing'],['crew','Crew List'],['safety','Safety'],['payroll','Crew Pay'],['sp','Buy & Sell'],['finance','Finance'],['company','Company']];
 const OPS=['chartering','crewing','marine','technical','finance'];
 const DNAME={chartering:'Chartering',crewing:'Crewing',marine:'HSQE',technical:'Technical',finance:'Finance',hr:'HR & Admin'};
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -840,7 +846,7 @@ function netWorth(){return st.cash+fleetValue()-st.loan+st.orders.reduce((a,o)=>
 function dockCost(sh){return r10k(CLS[sh.cls].value*sp(sh).vm*0.03*(1.1-0.2*eff('technical')))}
 const emDockCost=sh=>r10k(dockCost(sh)*1.6);
 function enterDock(sh,cost,months,emergency){spend('dock',cost);sh.totC+=cost;sh.status='dock';sh.left=months;sh.dockDue=Math.round((sh.age+months/12+5)*12)/12;sh.emDock=!!emergency}
-function shoreRepair(sh){const c=shoreCost(sh);spend('repair',c);sh.totC+=c;const before=sh.cond;sh.cond=Math.min(shoreCap(sh),sh.cond+16);return [c,Math.round(sh.cond-before)]}
+function shoreRepair(sh){const c=shoreCost(sh);spend('repair',c);sh.totC+=c;shK(sh).rep+=c;const before=sh.cond;sh.cond=Math.min(shoreCap(sh),sh.cond+16);return [c,Math.round(sh.cond-before)]}
 function shipById(id){return st.ships.find(s=>s.id===id)}
 function shipBasic(sh){const c=CLS[sh.cls];return (filled(sh).reduce((a,r)=>a+Math.max(st.wages[r],sh.crew[r].wage||0),0)+jrPay(sh))*c.scale}
 function scaleBasic(cls){const c=CLS[cls];return (RK.reduce((a,r)=>a+st.wages[r],0)+c.ratings*st.wages.rating)*c.scale}
@@ -1566,8 +1572,8 @@ function endMonth(){
     const k=sh.c;let off=false;
     sh.cond=Math.max(20,sh.cond-(2+Math.random()*2.5)*MAINT[s.maint].decay*X.dm*(1+sh.age/40)*(1.2-0.4*te));
     let p=(0.008+Math.max(0,65-sh.cond)*0.018)*crewMult(sh)*(1.4-0.8*te)*X.bd;if(s.hseq)p*=0.6;if(s.morale<40)p*=1.4;
-    if(Math.random()<p){kCnt('off',1);if(sh.cond<38&&!s.queue.some(q=>q.id==='bigBreak'&&q.ship===sh.id)){off=true;sh.left+=1;s.rep-=4;s.queue.push({kind:'event',id:'bigBreak',ship:sh.id,title:'Major breakdown on '+sh.name,body:`${sh.name}'s engine broke down badly. Condition is ${Math.round(sh.cond)}%.`})}else{const cost=r10k(rnd(6e5,1.4e6));S('repair',cost);sh.left+=1;s.rep-=4;off=true;note('Engine breakdown on '+sh.name+'. Repairs '+fm(cost)+', a month lost.','bad')}}
-    if(!off){const mk=(earnBase(sh.cls)-c.fuel*2635-c.port)*s.idx[segOf(sh.cls)];kCnt('mkt',mk);kCnt('tce',k.type==='VC'?k.rev/k.months-c.fuel*X.fm*s.bunker*s.fuelEff-c.port*X.pm:k.hire)}
+    if(Math.random()<p){kCnt('off',1);shK(sh).off++;if(sh.cond<38&&!s.queue.some(q=>q.id==='bigBreak'&&q.ship===sh.id)){off=true;sh.left+=1;s.rep-=4;s.queue.push({kind:'event',id:'bigBreak',ship:sh.id,title:'Major breakdown on '+sh.name,body:`${sh.name}'s engine broke down badly. Condition is ${Math.round(sh.cond)}%.`})}else{const cost=r10k(rnd(6e5,1.4e6));S('repair',cost);shK(sh).rep+=cost;sh.left+=1;s.rep-=4;off=true;note('Engine breakdown on '+sh.name+'. Repairs '+fm(cost)+', a month lost.','bad')}}
+    if(!off){const mk=(earnBase(sh.cls)-c.fuel*2635-c.port)*s.idx[segOf(sh.cls)];const tc=k.type==='VC'?k.rev/k.months-c.fuel*X.fm*s.bunker*s.fuelEff-c.port*X.pm:k.hire,z=shK(sh);kCnt('mkt',mk);kCnt('tce',tc);z.mkt+=mk;z.tce+=tc}
     if(k.type==='VC'){S('fuel',c.fuel*X.fm*s.bunker*s.fuelEff);S('port',c.port*X.pm)}
     else if(!off)E('hire',k.hire);else note(sh.name+' was not working, so it earned nothing.','bad');
     sh.left--;
@@ -1615,7 +1621,7 @@ function endMonth(){
   if(s.neg>=2)s.over={type:'fired',why:'The company ran out of cash two months in a row.'};
   else if(s.m%12===0)annualReview();
   else if(s.m%3===0)boardReview();
-  if(!s.over)delegate(done);
+  if(!s.over)delegate(done);kLog(done,mStart);
   if(s.over)s.queue.push({kind:'end'});
   genAgenda();meetOpen=null;
   confirmKey=null;save();render();
@@ -1815,21 +1821,26 @@ EVENTS.congest={elig:s=>voyaging(s).filter(x=>x.c&&x.c.type==='VC'&&x.left===1),
 const KPI={
   chartering:[
     {k:'util',t:'Fleet utilisation',u:'%',dir:1,span:20,def:92,min:60,max:100,step:2,d:'Share of ready ships on charter.'},
-    {k:'tce',t:'TCE vs market',u:'%',dir:1,span:40,def:110,min:70,max:130,step:2,d:'Time charter equivalent earned against the market rate.'}],
+    {k:'tce',t:'TCE vs market',u:'%',dir:1,span:40,def:110,min:70,max:130,step:2,d:'Time charter equivalent earned against the market rate.'},
+    {k:'cov',t:'Forward cover',u:' mo',dir:1,span:4,def:3,min:0.5,max:12,step:0.5,dp:1,d:'Average months of work already fixed per ship.'}],
   crewing:[
     {k:'man',t:'Berths filled',u:'%',dir:1,span:8,def:99,min:80,max:100,step:1,d:'Officers and ratings on board against the crew list.'},
     {k:'comp',t:'Officer competency',u:'',dir:1,span:24,def:80,min:50,max:90,step:1,d:'Average competence of senior officers.'},
+    {k:'stcw',t:'STCW compliance',u:'%',dir:1,span:20,def:100,min:80,max:100,step:1,d:'Officers holding every certificate their ship needs.'},
     {k:'ret',t:'Crew retention',u:'%',dir:1,span:35,def:65,min:20,max:95,step:5,d:'Crew signing off who want to rejoin.'}],
   marine:[
     {k:'inc',t:'Incidents per ship a year',u:'',dir:-1,span:1.2,def:0.3,min:0.1,max:2,step:0.1,dp:1,d:'Reportable incidents. Lower is better.'},
     {k:'cul',t:'Safety culture',u:'',dir:1,span:24,def:64,min:30,max:85,step:2,d:'How openly crews report near misses.'},
-    {k:'rest',t:'Rest hours compliance',u:'%',dir:1,span:25,def:97,min:50,max:100,step:2,d:'Officers within MLC rest hours, not exhausted.'}],
+    {k:'rest',t:'Rest hours compliance',u:'%',dir:1,span:25,def:97,min:50,max:100,step:2,d:'Officers within MLC rest hours, not exhausted.'},
+    {k:'nm',t:'Near misses reported per ship',u:'',dir:1,span:1.5,def:2,min:0.2,max:3,step:0.1,dp:1,d:'Reports a month. More reports mean crews speak up.'}],
   technical:[
     {k:'cond',t:'Fleet condition',u:'%',dir:1,span:14,def:75,min:50,max:92,step:1,d:'Average hull and machinery condition.'},
-    {k:'off',t:'Off-hire days per ship a year',u:'',dir:-1,span:30,def:6,min:2,max:60,step:2,d:'Days lost to breakdowns. Lower is better.'}],
+    {k:'off',t:'Off-hire days per ship a year',u:'',dir:-1,span:30,def:6,min:2,max:60,step:2,d:'Days lost to breakdowns. Lower is better.'},
+    {k:'rep',t:'Repair cost per ship a month',p:'RM ',u:'k',dir:-1,span:140,def:70,min:20,max:600,step:10,d:'Voyage repairs and breakdowns, without dry dock. Lower is better.'}],
   finance:[
     {k:'coll',t:'Freight collected on time',u:'%',dir:1,span:24,def:97,min:70,max:100,step:1,d:'Voyage freight paid when due.'},
-    {k:'mar',t:'Net margin',u:'%',dir:1,span:40,def:26,min:-10,max:50,step:2,d:'Profit left from every ringgit earned.'}],
+    {k:'mar',t:'Net margin',u:'%',dir:1,span:40,def:26,min:-10,max:50,step:2,d:'Profit left from every ringgit earned.'},
+    {k:'ga',t:'G&A vs revenue',u:'%',dir:-1,span:25,def:12,min:2,max:40,step:1,d:'Shore costs against revenue. Lower is better.'}],
   hr:[
     {k:'post',t:'Shore posts filled',u:'%',dir:1,span:25,def:98,min:50,max:100,step:2,d:'Office staff in seat against approved headcount.'},
     {k:'turn',t:'Shore staff turnover',u:'%',dir:-1,span:50,def:20,min:5,max:60,step:1,d:'Staff leaving, per year. Lower is better.'},
@@ -1837,25 +1848,25 @@ const KPI={
 };
 const COURSES={
   steady:{n:'Steady as she goes',d:'Balanced targets for every department.',o:'Balanced chartering, standard maintenance.',t:{},f:s=>{s.pol.mode=1;s.maint=1}},
-  ahead:{n:'Full ahead',d:'Push for earnings. Tougher Chartering and Finance targets.',o:'Spot voyages first, standard maintenance.',t:{util:96,tce:118,mar:34,cul:58,rest:91,cond:72},f:s=>{s.pol.mode=0;s.maint=1}},
-  safety:{n:'Safety first',d:'Zero harm. Tougher HSQE, Technical and Crewing targets.',o:'Safety programme on, premium maintenance.',t:{inc:0.2,cul:70,rest:99,cond:79,off:4,comp:84,tce:106,mar:18},f:s=>{s.hseq=true;s.maint=2}},
-  slow:{n:'Slow steaming',d:'Protect cash in a weak market. Tougher Finance targets.',o:'Period charters first, standard maintenance, safety programme off.',t:{coll:99,mar:32,tce:104,post:92,comp:76},f:s=>{s.pol.mode=2;s.maint=1;s.hseq=false}}
+  ahead:{n:'Full ahead',d:'Push for earnings. Tougher Chartering and Finance targets.',o:'Spot voyages first, standard maintenance.',t:{util:96,cov:2,tce:118,mar:34,cul:58,rest:91,cond:72},f:s=>{s.pol.mode=0;s.maint=1}},
+  safety:{n:'Safety first',d:'Zero harm. Tougher HSQE, Technical and Crewing targets.',o:'Safety programme on, premium maintenance.',t:{nm:2.4,rep:110,inc:0.2,cul:70,rest:99,cond:79,off:4,comp:84,tce:106,mar:18},f:s=>{s.hseq=true;s.maint=2}},
+  slow:{n:'Slow steaming',d:'Protect cash in a weak market. Tougher Finance targets.',o:'Period charters first, standard maintenance, safety programme off.',t:{cov:4,rep:50,ga:9,coll:99,mar:32,tce:104,post:92,comp:76},f:s=>{s.pol.mode=2;s.maint=1;s.hseq=false}}
 };
 const PASSM=[70,80,90,100],FLOOR=[50,60,70];
 let kpiMode='score';
 const kpiDefs=()=>Object.fromEntries(Object.values(KPI).flat().map(x=>[x.k,x.def]));
 function kpiInit(o){
-  if(o.kpi)return false;
+  if(o.kpi){kpiUp(o);return false}
   o.kpi={t:kpiDefs(),pass:2,floor:1,deleg:1,course:'steady',acc:{},drive:{},last:{},did:{},hist:[],since:o.m||0};
-  o.meet=null;return true;
+  kpiUp(o);o.meet=null;return true;
 }
 const kDrive=d=>(st.kpi&&st.kpi.drive[d])||1;
 const kAcc=d=>{const a=st.kpi.acc[d],h=st.heads[d];return a&&h&&a.hid===h.id?a:null};
 const kMonths=d=>{const a=kAcc(d);return a?a.n:0};
 function kVal(d,x){const a=kAcc(d),v=a&&a.v[x.k];return v&&v[1]?v[0]/v[1]:null}
 function kPts(x,v){const g=(v-st.kpi.t[x.k])*x.dir/x.span*100;return clamp(100+g,0,120)}
-function kScore(d){const p=KPI[d].map(x=>{const v=kVal(d,x);return v==null?null:kPts(x,v)}).filter(v=>v!=null);return p.length?Math.round(p.reduce((a,b)=>a+b,0)/p.length):null}
-const kFmt=(x,v)=>v==null?'–':(x.dp?v.toFixed(x.dp):Math.round(v))+x.u;
+function kScore(d){let t=0,w=0;KPI[d].forEach(x=>{const v=kVal(d,x);if(v!=null){t+=kPts(x,v)*kW(x.k);w+=kW(x.k)}});return w?Math.round(t/w):null}
+const kFmt=(x,v)=>v==null?'–':(x.p||'')+(x.dp?v.toFixed(x.dp):Math.round(v))+x.u;
 const passMark=()=>PASSM[st.kpi.pass],floorMark=()=>FLOOR[st.kpi.floor];
 /* dismissal for cause: at least 3 months in post and below the line, now or in the last appraisal */
 function kCause(d){const h=st.heads[d];if(!h)return false;const s=kScore(d),l=st.kpi.last[d];return (kMonths(d)>=3&&s!=null&&s<floorMark())||!!(l&&l.hid===h.id&&l.score<floorMark()&&st.m-l.m<=3)}
@@ -1898,13 +1909,15 @@ function kpiMonth(note,mStart,done){
   const n=ships.length,appr=DK().reduce((a,d)=>a+s.hc[d],0),stf=staffCount(),quit=s.oLeft.filter(x=>x.m===mStart).reduce((a,x)=>a+x.n,0),rv=sumObj(s.cur.rev),ex=sumObj(s.cur.exp);
   const m={util:[sea*100,rdy.length],tce:[(C.tce||0)*100,C.mkt||0],man:[have*100,need],comp:[off.reduce((a,x)=>a+x.p.comp,0),off.length],ret:[(C.back||0)*100,C.left||0],
     inc:[s.incLog.filter(x=>x.m===mStart).length*12,n],cul:[s.culture,1],rest:[off.filter(x=>x.p.fat<75).length*100,off.length],cond:[ships.reduce((a,x)=>a+x.cond,0),n],off:[(C.off||0)*360,n],
-    coll:[(C.paid||0)*100,C.arr||0],mar:[(rv-ex)*100,rv],post:[Math.min(stf,appr)*100,appr],turn:[quit*1200,stf+quit],mor:[s.omorale,1]};
+    coll:[(C.paid||0)*100,C.arr||0],mar:[(rv-ex)*100,rv],post:[Math.min(stf,appr)*100,appr],turn:[quit*1200,stf+quit],mor:[s.omorale,1],
+    cov:[ships.reduce((a,x)=>a+(x.status==='voyage'?x.left:0),0),n],stcw:[off.filter(x=>!gapsOf(x.p,x.sh.cls).length).length*100,off.length],nm:[s.nmLog.filter(x=>x.m===mStart).reduce((a,x)=>a+x.n,0),sea],rep:[(s.cur.exp.repair||0)/1e3,n],ga:[GA.reduce((a,k)=>a+(s.cur.exp[k]||0),0)*100,rv]};
+  ships.forEach(x=>{const k=shK(x);if(x.wasSea)k.sea++;if(rdy.includes(x))k.rdy++;k.inc+=s.incLog.filter(i=>i.m===mStart&&i.ship===x.name).length;x.ch=(x.ch||[]).concat(Math.round(x.cond)).slice(-12)});
   K.did={};
   DK().forEach(d=>{
     const h=s.heads[d];if(!h){delete K.acc[d];K.drive[d]=1;return}
     let a=K.acc[d];if(!a||a.hid!==h.id)a=K.acc[d]={hid:h.id,n:0,v:{}};
     a.n++;KPI[d].forEach(x=>{const v=a.v[x.k]||(a.v[x.k]=[0,0]);v[0]+=m[x.k][0];v[1]+=m[x.k][1]});
-    const sc=kScore(d),g=sc==null?0:sc-passMark(),tgt=1+[-0.06,0.02,0.04,0.06][s.oben.bonus]+(sc==null?0:g<-30?-0.06:g>20?-0.02:g>=-15?0.05:0.01);
+    kTrend(d,m);const sc=kScore(d),g=sc==null?0:sc-passMark(),tgt=1+[-0.06,0.02,0.04,0.06][s.oben.bonus]+(sc==null?0:g<-30?-0.06:g>20?-0.02:g>=-15?0.05:0.01);
     K.drive[d]=(K.drive[d]||1)+(tgt-(K.drive[d]||1))*0.5;
     if(sc!=null&&K.deleg&&KPI[d].some(x=>{const v=kVal(d,x);return v!=null&&kPts(x,v)<passMark()})&&s.cash>2e6&&Math.random()<(0.3+0.12*h.skill)*K.drive[d]){const t=KACT[d]();if(t){K.did[d]=t;done.push({d,t:h.name,c:t,tone:'good'});addLog(DNAME[d]+': '+t,'','kpi')}}
   });
@@ -1917,7 +1930,7 @@ function kpiYear(note,mStart){
     rows.push({d,hid:h?h.id:null,name:h?h.name:'Vacant',score:sc,n,hit:b.hit,amt,low:!!(h&&sc!=null&&n>=3&&sc<floorMark())})});
   if(paid){spend('obonus',paid);s.oShock+=2;note('Annual bonus of '+fm(paid)+' paid to departments that met their KPI.','good','hr')}
   const miss=rows.filter(r=>!r.hit);if(miss.length)note('No bonus this year for '+andList(miss.map(r=>DNAME[r.d]))+': KPI not met.','bad','hr');
-  K.hist.unshift({y,pass:passMark(),paid,rows:rows.map(r=>({...r}))});K.hist=K.hist.slice(0,6);K.acc={};K.since=mStart+1;
+  K.hist.unshift({y,pass:passMark(),paid,rows:rows.map(r=>({...r}))});K.hist=K.hist.slice(0,6);K.acc={};K.dec={};s.ships.forEach(x=>x.kp=KP0());K.since=mStart+1;
   s.queue.push({kind:'kpi',y,pass:passMark(),floor:floorMark(),paid,bonus:ob('bonus'),rows});
 }
 /* which manager owns which event; anything not listed stays with the CEO */
@@ -1960,6 +1973,7 @@ function kpiCard(d){
     <div class="facts" style="margin-top:10px"><span>Team drive <b>${dl}</b>. ${dw}</span></div>
     ${did?`<div class="voyage"><b>This month:</b> ${esc(did)}</div>`:''}
     <p class="small" style="margin:10px 0 0">${!B?'<span class="muted">No annual bonus is set.</span>':sc==null?'<span class="muted">Bonus is decided in December.</span>':b.hit?`Bonus in December if this holds: <b class="up num">${fm(amt)}</b>`:`<b class="down">No bonus</b> unless the score reaches ${passMark()} by December.`}</p>
+    <div class="actions"><button type="button" class="btn" data-a="kopen" data-v="${d}">See full details</button></div>
     ${kCause(d)?`<div class="warnbox">KPI is below your dismissal line of ${floorMark()}. You can dismiss with one month of notice pay.</div><div class="actions">${dismissBtn(d)}<button type="button" class="btn" data-a="pool" data-v="${d}">${showPool===d?'Hide candidates':'See replacements'}</button></div>${poolHtml(d)}`:''}</article>`;
 }
 function vKPI(){
@@ -1975,21 +1989,127 @@ function vKPI(){
     <h2>Who has the conn</h2>
     <section class="card"><div class="seg"><button type="button" data-a="kset" data-v="deleg:1" aria-pressed="${!!K.deleg}">Managers decide</button><button type="button" data-a="kset" data-v="deleg:0" aria-pressed="${!K.deleg}">Ask me first</button></div><p class="muted small" style="margin:10px 0 0">${K.deleg?'Managers handle meetings, incidents and daily problems, then report to you. Better managers make better calls. Ship purchases and keeping your managers stay with you.':'Every bigger decision comes to you, as before.'}</p></section>`;
   if(kpiMode==='past')return nav+(K.hist.length?K.hist.map(H=>`<h2>Appraisal ${H.y}</h2><section class="card">${kRows(H.rows,H)}<p class="muted small" style="margin:12px 0 0">Pass mark ${H.pass}. Bonus paid ${fm(H.paid)}.</p></section>`).join(''):'<section class="help">The first annual appraisal comes at the end of December.</section>');
+  if(kpiOpen&&KPI[kpiOpen])return nav+kpiDetail(kpiOpen);
   const ds=DK().filter(d=>kScore(d)!=null),on=ds.filter(d=>kScore(d)>=passMark()).length,fore=ob('bonus')?DK().reduce((a,d)=>{const b=bonusOf(d,kScore(d),kMonths(d));return a+b.head+b.team},0):0,left=12-st.m%12;
   return nav+`<section class="card"><div class="ship-head"><div><span class="chip">Course ${yr}</span><div class="ship-name" style="margin-top:8px">${K.course==='own'?'Your own course':COURSES[K.course].n}</div></div><button type="button" class="btn" data-a="kmode" data-v="set">Change KPI</button></div>
     <div class="kpis k3">${kpi('On course',ds.length?on+' of '+DK().length:'–',ds.length&&on<3?'down':'')}${kpi('Bonus forecast',fm(fore))}${kpi('Appraisal in',left+' mo')}</div></section>
     ${DK().map(kpiCard).join('')}`;
 }
 function kRows(rows,q){return `<div class="kyear">${rows.map(r=>{const h=st.heads[r.d],can=q.kind==='kpi'&&r.low&&h&&h.id===r.hid;return `<div><span><b>${esc(r.name)}</b><small>${DNAME[r.d]}</small></span><b class="num ${r.score==null?'':r.score>=q.pass?'up':'down'}">${r.score??'–'}</b><span class="kb">${r.amt?'<b class="up num">'+fm(r.amt)+'</b>':r.hit?'<span class="muted">No bonus set</span>':'<span class="down">No bonus</span>'}</span>${can?`<span class="kf">${dismissBtn(r.d)}</span>`:q.kind==='kpi'&&r.low?'<span class="kf muted small">Dismissed</span>':''}</div>`}).join('')}</div>`}
-function kpiMini(){return `<div class="kmini">${DK().map(d=>{const s=kScore(d),[l,c]=kStatus(d);return `<div><span><b>${DNAME[d]}</b><small>${st.heads[d]?esc(st.heads[d].name):'Vacant'}</small></span>${kBar(s)}<b class="num ${s==null?'':s>=passMark()?'up':s<floorMark()?'down':''}">${s??'–'}</b></div>`}).join('')}</div><div class="actions"><button type="button" class="btn primary" data-a="tab" data-v="kpi">Open KPI scorecard</button></div>`}
+function kpiMini(){return `<div class="kmini">${DK().map(d=>{const s=kScore(d),[l,c]=kStatus(d);return `<div data-a="kopen" data-v="${d}" role="button" tabindex="0"><span><b>${DNAME[d]}</b><small>${st.heads[d]?esc(st.heads[d].name):'Vacant'}</small></span>${kBar(s)}<b class="num ${s==null?'':s>=passMark()?'up':s<floorMark()?'down':''}">${s??'–'}</b></div>`}).join('')}</div><div class="actions"><button type="button" class="btn primary" data-a="tab" data-v="kpi">Open KPI scorecard</button></div>`}
 function doneHtml(l){return l&&l.length?`<details class="mdone" open><summary><b>Your managers handled ${l.length} matter${l.length>1?'s':''}</b></summary><ul class="notes">${l.map(x=>`<li><b>${DNAME[x.d]}</b>: ${x.r?esc(x.t)+': '+esc(x.c)+'. <span class="'+(x.tone==='bad'?'down':x.tone==='good'?'up':'muted')+'">'+esc(x.r)+'</span>':esc(x.c)}</li>`).join('')}</ul></details>`:''}
 function kpiAct(a,v){
-  if(a==='kmode'){kpiMode=v;confirmKey=null;showPool=null;render();window.scrollTo(0,0);return true}
+  if(a==='kmode'){kpiMode=v;kpiOpen=null;confirmKey=null;showPool=null;render();window.scrollTo(0,0);return true}
+  if(a==='kopen'){kpiOpen=v||null;kpiMode='score';if(tab!=='kpi')tab='kpi';confirmKey=null;showPool=null;render();window.scrollTo(0,0);return true}
   const K=st&&st.kpi;if(!K)return false;
+  if(a==='kw'){const [k,w]=v.split(':');K.w[k]=+w;save();render();return true}
   if(a==='course'){const c=COURSES[v];if(!c)return true;K.course=v;K.t={...kpiDefs(),...c.t};c.f(st);addLog('CEO standing order: '+c.n+'. '+c.o,'','kpi');save();render();return true}
   if(a==='ktgt'){const [k,s]=v.split(':'),x=Object.values(KPI).flat().find(y=>y.k===k);if(!x)return true;K.t[k]=Math.round(clamp(K.t[k]+(+s)*x.step,x.min,x.max)*10)/10;K.course='own';save();render();return true}
   if(a==='kset'){const [k,x]=v.split(':');if(!['pass','floor','deleg'].includes(k))return true;K[k]=+x;if(k==='deleg')genAgenda();save();render();return true}
   return false;
+}
+
+/* ---------- KPI detail: trends, causes, ship by ship, manager's record ---------- */
+let kpiOpen=null;
+const KP0=()=>({sea:0,rdy:0,tce:0,mkt:0,off:0,inc:0,rep:0});
+const shK=sh=>sh.kp||(sh.kp=KP0());
+function kpiUp(o){const K=o.kpi;K.t={...kpiDefs(),...K.t};K.w=K.w||{};K.trend=K.trend||{};K.log=K.log||{};K.dec=K.dec||{}}
+const kW=k=>(st.kpi.w&&st.kpi.w[k])||1;
+function kLog(done,m){done.forEach(x=>{const K=st.kpi,l=K.log[x.d]||(K.log[x.d]=[]),c=K.dec[x.d]||(K.dec[x.d]={g:0,b:0,n:0});
+  if(x.r){if(x.tone==='good')c.g++;else if(x.tone==='bad')c.b++;else c.n++}
+  l.unshift({m,t:x.r?x.t+': '+x.c+'.':x.c,r:x.r||'',tone:x.r?x.tone:''});K.log[x.d]=l.slice(0,15)})}
+function kTrend(d,m){const K=st.kpi,l=(K.trend[d]||[]).filter(x=>x.hid===st.heads[d].id),v={};KPI[d].forEach(x=>{const r=m[x.k];v[x.k]=r[1]?+(r[0]/r[1]).toFixed(2):null});l.push({m:st.m,hid:st.heads[d].id,s:kScore(d),v});K.trend[d]=l.slice(-12)}
+function kSpark(vals,line,fmt){
+  const v=vals.filter(x=>x!=null);if(v.length<2)return '<p class="muted small" style="margin:6px 0 0">The trend appears after two months of readings.</p>';
+  const lo=Math.min(...v,line),hi=Math.max(...v,line),sp=hi-lo||1,W=300,H=56,y=n=>6+(1-(n-lo)/sp)*(H-12),x=i=>4+i/(vals.length-1)*(W-8);
+  const pts=vals.map((n,i)=>n==null?null:x(i).toFixed(1)+','+y(n).toFixed(1)).filter(Boolean);
+  return `<svg class="kspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="From ${fmt(v[0])} to ${fmt(v[v.length-1])}, target ${fmt(line)}"><line x1="0" x2="${W}" y1="${y(line)}" y2="${y(line)}"/><polyline points="${pts.join(' ')}"/></svg>`}
+const shipNames=l=>andList(l.map(x=>x.name));
+/* why a KPI stands where it does, from live company data */
+const KWHY={
+  util:()=>{const l=st.ships.filter(x=>x.status==='idle'&&manned(x)&&canTrade(x));return l.length?shipNames(l)+(l.length>1?' are':' is')+' open with no cargo.':'Every ready ship is fixed.'},
+  tce:()=>{const l=st.ships.filter(x=>x.kp&&x.kp.mkt>0).sort((a,b)=>a.kp.tce/a.kp.mkt-b.kp.tce/b.kp.mkt)[0];return l?l.name+' earns the least against its market, '+Math.round(l.kp.tce/l.kp.mkt*100)+'%. Bunker price and fixture rate drive this.':'No voyages measured yet.'},
+  cov:()=>{const l=st.ships.filter(x=>x.status==='voyage'&&x.left<=1);return l.length?shipNames(l)+(l.length>1?' come':' comes')+' open next month.':'No ship comes open next month.'},
+  man:()=>{const l=st.ships.filter(x=>rushN(x)>0);return l.length?'Vacant berths on '+shipNames(l)+'.':'All berths are filled.'},
+  comp:()=>{const l=aboard(st).sort((a,b)=>a.p.comp-b.p.comp)[0];return l?'Weakest is '+RANKS[l.r].t+' '+l.p.name+' on '+l.sh.name+', competence '+l.p.comp+'.':'No officers on board.'},
+  stcw:()=>{const l=st.ships.filter(x=>shipGaps(x)>0);return l.length?'Certificates are missing on '+shipNames(l)+'.':'Every officer holds full certificates.'},
+  ret:()=>'Crew morale is '+Math.round(st.morale)+'/100 and wages are '+Math.round(wageRatio()*100)+'% of market.',
+  inc:()=>{const n=st.incLog.filter(x=>x.m>=st.kpi.since);return n.length?n.length+' incident'+(n.length>1?'s':'')+' this year, on '+andList([...new Set(n.map(x=>x.ship))])+'.':'No incidents this year.'},
+  cul:()=>'Safety programme is '+(st.hseq?'on':'off')+' and the HSQE budget is '+BUDGET[st.budget.marine].l.toLowerCase()+'.',
+  rest:()=>{const l=aboard(st,p=>p.fat>=75);return l.length?l.length+' exhausted: '+andList(l.map(x=>x.p.name+' ('+x.sh.name+')'))+'.':'Nobody is over the fatigue limit.'},
+  nm:()=>'Crews report more when safety culture is strong. Few reports can mean hidden problems.',
+  cond:()=>{const l=[...st.ships].sort((a,b)=>a.cond-b.cond)[0];return l?l.name+' is the weakest at '+Math.round(l.cond)+'%, age '+Math.floor(l.age)+'.':'No ships.'},
+  off:()=>{const l=st.ships.filter(x=>x.kp&&x.kp.off);return l.length?'Breakdowns this year on '+shipNames(l)+'.':'No breakdowns this year.'},
+  rep:()=>{const l=st.ships.filter(x=>x.kp&&x.kp.rep).sort((a,b)=>b.kp.rep-a.kp.rep)[0];return l?l.name+' cost the most this year, '+fm(l.kp.rep)+'.':'No major repairs this year.'},
+  coll:()=>st.recv.length?fm(recvSum())+' is overdue from '+andList([...new Set(st.recv.map(x=>x.who))])+'.':'All charterers have paid.',
+  mar:()=>{const L=st.hist[st.hist.length-1];if(!L)return 'No accounts yet.';const t=Object.entries(L.expD).sort((a,b)=>b[1]-a[1])[0];return t?'Biggest cost last month was '+EXP[t[0]].toLowerCase()+', '+fm(t[1])+'.':'No costs last month.'},
+  ga:()=>'Shore office costs '+fm(officeCostTotal())+' a month, including rent of '+fm(hqRent())+'.',
+  post:()=>{const l=DK().filter(d=>st.staff[d]<st.hc[d]);return l.length?'Empty posts in '+andList(l.map(d=>DNAME[d]))+'.':'All posts are filled.'},
+  turn:()=>{const n=st.oLeft.filter(x=>x.m>=st.kpi.since).reduce((a,x)=>a+x.n,0);return n?n+' staff resigned this year.':'Nobody resigned this year.'},
+  mor:()=>{const p=moraleParts().filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1])[0];return p?'Biggest drag: '+p[0].toLowerCase()+' ('+p[1]+').':'Nothing is pulling morale down.'}
+};
+function kGap(x,v){if(v==null)return 'No reading yet.';const g=(st.kpi.t[x.k]-v)*x.dir;return g<=0?'Target met.':(x.dir>0?'Needs ':'Must fall by ')+kFmt(x,Math.max(g,x.dp?0.1:1))+(x.dir>0?' more.':'.')}
+function kTable(d){
+  const row=(n,c)=>`<tr><th scope="row">${n}</th>${c.map(x=>`<td class="${x[1]||''}">${x[0]}</td>`).join('')}</tr>`,tb=(h,r)=>`<div class="ktw"><table class="ktab"><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${r.join('')}</tbody></table></div>`,S=st.ships,nm=sh=>esc(sh.name);
+  if(d==='chartering')return ['Ship by ship',tb(['Ship','Working','TCE vs market','Open in'],S.map(sh=>{const k=shK(sh),u=k.rdy?Math.round(k.sea/k.rdy*100):null,t=k.mkt>0?Math.round(k.tce/k.mkt*100):null;return row(nm(sh),[[u==null?'–':u+'%',u!=null&&u<80?'down':''],[t==null?'–':t+'%',t!=null&&t<90?'down':t>=110?'up':''],[sh.status==='voyage'?sh.left+' mo':sh.status==='idle'?'Open now':'Yard']])}))];
+  if(d==='crewing')return ['Ship by ship',tb(['Ship','Crew','Competence','Vacant'],S.map(sh=>{const n=rushN(sh);return row(nm(sh),[[crewCount(sh)],[crewScore(sh)||'–',crewScore(sh)<65?'down':''],[n,n?'down':'']])}))];
+  if(d==='marine')return ['Ship by ship',tb(['Ship','Incidents','Fatigue','PSC'],S.map(sh=>{const l=crewList(sh),f=l.length?Math.round(l.reduce((a,p)=>a+p.fat,0)/l.length):0,ok=sh.pscPrep>0||sh.cond>=pscLine(sh);return row(nm(sh),[[shK(sh).inc,shK(sh).inc?'down':''],[f,f>=60?'down':''],[ok?'Ready':'At risk',ok?'up':'down']])}))];
+  if(d==='technical')return ['Ship by ship',tb(['Ship','Condition','Off-hire','Repairs'],S.map(sh=>{const k=shK(sh);return row(nm(sh),[[Math.round(sh.cond)+'%',sh.cond<62?'down':''],[k.off*30+' d',k.off?'down':''],[fm(k.rep)]])}))];
+  if(d==='finance'){const y=st.hist.filter(x=>x.m>=st.kpi.since),e={};y.forEach(x=>Object.entries(x.expD).forEach(([k,v])=>e[k]=(e[k]||0)+v));const tot=sumObj(e)||1,l=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,7);return ['Where the money went this year',l.length?tb(['Cost','Amount','Share'],l.map(([k,v])=>row(EXP[k],[[fm(v)],[Math.round(v/tot*100)+'%']]))):'<p class="muted small" style="margin:0">No accounts for this year yet.</p>']}
+  return ['Department by department',tb(['Team','Staff','Coverage','Budget'],DK().map(x=>{const c=Math.round(coverage(x)*100),v=st.staff[x]<st.hc[x];return row(DNAME[x],[[st.staff[x]+' of '+st.hc[x],v?'down':''],[c+'%',c<70?'down':''],[BUDGET[st.budget[x]].l]])}))];
+}
+function kpiDetail(d){
+  const K=st.kpi,h=st.heads[d],sc=kScore(d),[lbl,cls]=kStatus(d),back='<div><button type="button" class="btn" data-a="kopen" data-v="">Back to all managers</button></div>';if(!h)return back+kpiCard(d);
+  const tr=K.trend[d]||[],W=KPI[d].filter(x=>kVal(d,x)!=null).reduce((a,x)=>a+kW(x.k),0),dc=K.dec[d]||{g:0,b:0,n:0},past=K.hist.map(H=>[H.y,H.rows.find(r=>r.d===d)]).filter(x=>x[1]&&x[1].score!=null),[tt,tbl]=kTable(d),[dl,dw]=kDriveWhy(d),lg=K.log[d]||[];
+  const worst=KPI[d].map(x=>({x,v:kVal(d,x)})).filter(o=>o.v!=null).map(o=>({...o,p:kPts(o.x,o.v)})).sort((a,b)=>a.p-b.p)[0];
+  return back+`<section class="card"><div class="ship-head"><div style="min-width:0"><span class="chip">${DEPTS[d].t}</span><div class="ship-name" style="margin-top:8px">${esc(h.name)}</div>${stars(h.skill)}</div><div class="kscore"><b class="num ${sc==null?'':sc>=passMark()?'up':sc<floorMark()?'down':''}">${sc??'–'}</b><span class="pill ${cls}">${lbl}</span></div></div>${kBar(sc)}
+    ${worst&&worst.p<passMark()?`<div class="warnbox">Holding the score back: ${worst.x.t.toLowerCase()}. ${esc(KWHY[worst.x.k]())}</div>`:''}
+    <div class="kpis k3">${kpi('Months measured',kMonths(d))}${kpi('Team drive',dl)}${kpi('Good / bad calls',dc.g+' / '+dc.b,dc.b>dc.g?'down':'')}</div><p class="muted small" style="margin:12px 0 0">${dw} Monthly pay ${fm(h.pay)}, team of ${st.staff[d]}.</p></section>
+  <h2>Score trend</h2><section class="card">${kSpark(tr.map(x=>x.s),passMark(),n=>Math.round(n))}${tr.length>1?`<div class="range-ends muted small"><span>${mlabel(tr[0].m)}</span><span>Dashed line: pass mark ${passMark()}</span><span>${mlabel(tr[tr.length-1].m)}</span></div>`:''}${past.length?`<div class="facts" style="margin-top:10px">${past.map(([y,r])=>`<span>${y} score <b>${r.score}</b>${r.hid===h.id?'':' ('+esc(r.name)+')'}</span>`).join('')}</div>`:''}</section>
+  <h2>How the score is made</h2>
+  ${KPI[d].map(x=>{const v=kVal(d,x),p=v==null?null:Math.round(kPts(x,v)),w=kW(x.k),l=tr.length?tr[tr.length-1].v[x.k]:null;return `<section class="card"><div class="ship-head"><div style="min-width:0"><h3>${x.t}</h3><div class="muted small" style="margin-top:2px">${x.d}</div></div><div class="kscore"><b class="num ${p==null?'':p>=passMark()?'up':'down'}" style="font-size:22px">${p??'–'}</b><small class="muted">points</small></div></div>
+    <div class="money m3"><div><small>This year</small><b class="num">${kFmt(x,v)}</b></div><div><small>Target</small><b class="num">${kFmt(x,K.t[x.k])}</b></div><div><small>Last month</small><b class="num">${kFmt(x,l)}</b></div></div>
+    ${kSpark(tr.map(y=>y.v[x.k]),K.t[x.k],n=>kFmt(x,n))}
+    <p class="small" style="margin:8px 0 0"><b>${kGap(x,v)}</b> ${esc(KWHY[x.k]())}</p>
+    <div class="wage-row" style="margin-top:10px;padding-bottom:0"><span class="small muted">${p==null?'Not counted yet':'Counts for '+Math.round(w/W*100)+'% of the score'}</span><div class="seg" style="margin:0;flex:1;max-width:210px"><button type="button" data-a="kw" data-v="${x.k}:1" aria-pressed="${w===1}">Normal</button><button type="button" data-a="kw" data-v="${x.k}:2" aria-pressed="${w===2}">Priority</button></div></div></section>`}).join('')}
+  <h2>${tt}</h2><section class="card">${tbl}</section>
+  <h2>What ${esc(h.name)} did</h2><section class="card">${lg.length?`<ul class="log">${lg.map(x=>`<li><span class="m">${mlabel(x.m)}</span><span>${esc(x.t)}${x.r?` <span class="${x.tone==='bad'?'down':x.tone==='good'?'up':'muted'}">${esc(x.r)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="muted small" style="margin:0">Actions appear after the next month end.</p>'}</section>
+  <div class="actions" style="margin-top:0"><button type="button" class="btn primary" data-a="kmode" data-v="set">Change targets</button>${dismissBtn(d)}</div>`;
+}
+/* ---------- ship life: year built, condition and expected years left ---------- */
+const builtOf=sh=>sh.built??(sh.built=Math.floor(2027+st.m/12-sh.age+1e-4));
+const ymTxt=m=>m<=0?'0 months':(m>=12?Math.floor(m/12)+' yr'+(m>=24?'s':'')+(m%12?' ':''):'')+(m%12?m%12+' mo':'');
+function wearOf(sh){return 3.25*MAINT[st.maint].decay*sp(sh).dm*(1+sh.age/40)*(1.2-0.4*eff('technical'))}
+function lifeOf(sh){
+  const max=maxAge(sh.cls),left=Math.max(0,Math.ceil((max-sh.age)*12-1e-3)),due=dueIn(sh),wear=wearOf(sh),low=sh.cond<=62?0:Math.ceil((sh.cond-62)/wear);
+  let n=0;for(let d=Math.max(0,due);d<left;d+=60)n++;
+  let adv,tone='';
+  if(!left){adv='Over the age limit. Sell or recycle it now.';tone='bad'}
+  else if(due<=12&&left-Math.max(0,due)<=24){adv='Sell before the special survey. '+fm(dockCost(sh))+' would buy only '+ymTxt(left-Math.max(0,due))+' of trading.';tone='bad'}
+  else if(left<=24){adv='Order a replacement now. A newbuild takes 10 to 15 months.';tone='bad'}
+  else if(sh.cond<62){adv='Repair soon. Breakdown risk is high at this condition.';tone='bad'}
+  else if(left<=60){adv='Start planning a replacement.';tone='warn'}
+  else{adv='Keep trading.';tone='good'}
+  return {max,left,until:mlabel(st.m+left),due,wear,low,n,cost:n*dockCost(sh),adv,tone};
+}
+const lifeBar=(sh,L)=>`<div class="lifebar" role="img" aria-label="Age ${sh.age.toFixed(1)} of ${L.max} years"><i class="${L.left<=24?'low':L.left<=60?'mid':''}" style="width:${clamp(sh.age/L.max*100,0,100)}%"></i></div><div class="range-ends muted small"><span>Built ${builtOf(sh)}</span><span>${L.left?'Limit '+L.max+' yrs, '+L.until:'Limit reached'}</span></div>`;
+function lifeCard(sh){
+  const L=lifeOf(sh),h=(sh.ch||[]),sc=shoreCost(sh),dk=dockCost(sh);
+  return `<article class="card typed" style="${tvar(sh.cls)}"><div class="ship-head"><div style="min-width:0"><div class="ship-name">${esc(sh.name)}</div><div class="facts"><span>${tBadge(sh.cls)}</span><span>Built <b>${builtOf(sh)}</b></span><span>Age <b>${sh.age.toFixed(1)} yrs</b></span></div></div><div class="kscore"><b class="${L.left<=24?'down':''}" style="font-size:20px">${L.left?ymTxt(L.left):'Ended'}</b><small class="muted">${L.left?'left to trade':'trading life'}</small></div></div>
+    ${lifeBar(sh,L)}
+    ${condBar('Condition (%)',sh.cond)}
+    ${h.length>1?kSpark(h,62,n=>Math.round(n)+'%')+'<div class="range-ends muted small"><span>'+h.length+' mo ago</span><span>62%: breakdown risk</span><span>Now</span></div>':''}
+    <div class="krows"><div><span>Wear at sea</span><b class="num">${L.wear.toFixed(1)}%</b><small>a month</small></div><div><span>Falls below 62%</span><b class="num ${L.low<=2?'down':''}">${L.low?L.low+' mo':'Now'}</b><small>if not repaired</small></div><div><span>Next special survey</span><b class="num ${L.due<=6?'down':''}">${L.due<=0?'Overdue':L.due+' mo'}</b><small>${fm(dk)}</small></div><div><span>Surveys before age limit</span><b class="num">${L.n}</b><small>${fm(L.cost)}</small></div><div><span>Value now</span><b class="num">${fm(valueOf(sh))}</b><small>LDT ${fm(scrapVal(sh))}</small></div></div>
+    <div class="${L.tone==='bad'?'warnbox':'voyage'}"><b>${L.tone==='bad'?'':'Advice: '}</b>${esc(L.adv)}</div>
+    <div class="actions">${canShore(sh)?`<button type="button" class="btn" data-a="shore" data-v="${sh.id}" ${st.cash<sc?'disabled':''}>Voyage repair (${fm(sc)})</button>`:''}${sh.status==='idle'&&L.due<=12&&L.left?`<button type="button" class="btn" data-a="dock" data-v="${sh.id}" ${st.cash<dk?'disabled':''}>Special survey (${fm(dk)})</button>`:''}${L.left<=60?`<button type="button" class="btn" data-a="gosell" data-v="${sh.id}">Open sale</button>`:''}</div></article>`;
+}
+function vLife(){
+  const l=st.ships.map(sh=>({sh,L:lifeOf(sh)})).sort((a,b)=>a.L.left-b.L.left);if(!l.length)return '<section class="help">You have no ships yet.</section>';
+  const n=l.length,av=f=>l.reduce((a,x)=>a+f(x),0)/n,by={};l.forEach(x=>{const y=x.L.left?yearOf(st.m+x.L.left):'Now';(by[y]=by[y]||[]).push(x.sh.name)});const five=l.filter(x=>x.L.left<=60).length;
+  return `<section class="card"><div class="kpis k3" style="margin-top:0">${kpi('Average age',av(x=>x.sh.age).toFixed(1)+' yrs')}${kpi('Average left',ymTxt(Math.round(av(x=>x.L.left))))}${kpi('Average condition',Math.round(av(x=>x.sh.cond))+'%')}${kpi('Ending within 5 yrs',five+' of '+n,five?'down':'')}</div>
+    <p class="muted small" style="margin:12px 0 0">Charterers stop taking tankers and LPG carriers at 22 years and other ships at 25. Poor condition does not move that date, but it brings breakdowns and off-hire.</p></section>
+  <h2>When ships leave the fleet</h2><section class="card"><div class="exitl">${Object.entries(by).sort((a,b)=>(a[0]==='Now'?0:+a[0])-(b[0]==='Now'?0:+b[0])).map(([y,s])=>`<div><b class="num">${y}</b><span>${s.map(esc).join(', ')}</span></div>`).join('')}</div></section>
+  <h2>Ship by ship, shortest life first</h2><div class="ships">${l.map(x=>lifeCard(x.sh)).join('')}</div>`;
 }
 
 /* ---------- monthly management meeting ---------- */
@@ -2310,7 +2430,7 @@ function shipCard(sh){
   const nameRow=renaming===sh.id?`<div class="namebox" style="margin-top:0"><label for="rn-${sh.id}">New name</label><input id="rn-${sh.id}" maxlength="30" value="${esc(sh.name)}" autocomplete="off" data-enter="rename|r${sh.id}|${sh.id}"><div style="display:flex;gap:8px"><button type="button" class="btn primary" data-a="rename" data-v="${sh.id}" style="flex:1">Save name</button><button type="button" class="btn" data-a="renameCancel">Cancel</button></div>${nameMsg&&nameMsg.k==='r'+sh.id?`<div class="err">${esc(nameMsg.t)}</div>`:''}<div class="muted small" style="margin-top:4px">Renaming costs RM 15k in flag registry fees.</div></div>`
     :`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="ship-name">${esc(sh.name)}</div><button type="button" class="linkbtn" data-a="renameStart" data-v="${sh.id}" aria-label="Rename ${esc(sh.name)}">Rename</button></div>`;
   const ren=renaming===sh.id;
-  return `<article class="card typed" style="${tvar(sh.cls)}">${ART.ship(sh.cls,'banner')}${ren?nameRow:''}<div class="ship-head"${ren?' style="margin-top:12px"':''}><div style="flex:1;min-width:0">${ren?'':nameRow}<div class="facts"><span>${tBadge(sh.cls)} ${c.nama} · <b>${capTxt(sh.cls,sp(sh).k)}</b></span><span>LOA <b>${loaOf(sh)} m</b></span><span>Age <b>${Math.floor(sh.age)} yrs</b></span><span>Value <b class="num">${fm(valueOf(sh))}</b></span>${sp(sh).flag?`<span>Flag <b>${FLAGS[sp(sh).flag].n}</b></span>`:''}</div></div>${statusPill(sh)}</div>
+  return `<article class="card typed" style="${tvar(sh.cls)}">${ART.ship(sh.cls,'banner')}${ren?nameRow:''}<div class="ship-head"${ren?' style="margin-top:12px"':''}><div style="flex:1;min-width:0">${ren?'':nameRow}<div class="facts"><span>${tBadge(sh.cls)} ${c.nama} · <b>${capTxt(sh.cls,sp(sh).k)}</b></span><span>LOA <b>${loaOf(sh)} m</b></span><span>Built <b>${builtOf(sh)}</b> (${Math.floor(sh.age)} yrs)</span><span>Trades until <b class="${lifeOf(sh).left<=24?'down':''}">${lifeOf(sh).left?lifeOf(sh).until+' ('+ymTxt(lifeOf(sh).left)+')':'age limit reached'}</b></span><span>Value <b class="num">${fm(valueOf(sh))}</b></span>${sp(sh).flag?`<span>Flag <b>${FLAGS[sp(sh).flag].n}</b></span>`:''}</div></div>${statusPill(sh)}</div>
     ${specChips(sp(sh))}
     ${condBar('Hull and machinery condition (%)',sh.cond)}
     <div class="facts" style="margin-top:10px"><span>Crew <b>${crewCount(sh)}</b> / min ${4+minN(sh.cls)}</span><span>Crew competence <b>${crewScore(sh)||'–'}</b></span><span>${g?`<b class="down">${g} STCW gaps</b>`:'<b class="up">STCW complete</b>'}</span></div>
@@ -2605,7 +2725,7 @@ function vSP(){
     body+=`<h2>Ships for sale · ${mk.length}</h2>`;
     if(mk.length)body+=`<div class="ctrl"><button type="button" class="btn" data-a="bselAll">Select all I can afford</button>${bulkSel.length?'<button type="button" class="btn" data-a="bselClear">Clear selection</button>':''}<span class="muted small">Tick several ships, then buy them in one go.</span></div>`;
     body+=mk.length?`<div class="offers">${mk.slice().sort((a,b)=>typeOrder(a.cls)-typeOrder(b.cls)).map(m=>{const c=CLS[m.cls],tot=m.price*1.01,S=m.spec||NOSPEC,on=bulkSel.includes(m.id);return `<article class="card typed ${on?'picked':''}" style="${tvar(m.cls)}">${ART.ship(m.cls,'banner')}<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">${tBadge(m.cls)}<span class="muted small">Seller: ${m.seller}</span></div><div class="route">${c.nama} · ${capTxt(m.cls,S.k)}</div>
-      <div class="facts"><span>Built <b>${yearOf(st.m)-m.age}</b> (${m.age} yrs)</span><span>LOA <b>${S.loa||LOA[m.cls][1]} m</b></span><span>Survey condition <b>${m.cond}%</b></span>${S.flag?`<span>Flag <b>${FLAGS[S.flag].n}</b></span>`:''}</div>
+      <div class="facts"><span>Built <b>${yearOf(st.m)-m.age}</b> (${m.age} yrs)</span><span>Years left <b class="${maxAge(m.cls)-m.age<=5?'down':''}">${Math.max(0,maxAge(m.cls)-m.age)}</b></span><span>LOA <b>${S.loa||LOA[m.cls][1]} m</b></span><span>Survey condition <b>${m.cond}%</b></span>${S.flag?`<span>Flag <b>${FLAGS[S.flag].n}</b></span>`:''}</div>
       ${specChips(S)}
       <div class="money"><div><small>Price</small><b class="num">${fm(m.price)}</b></div><div><small>Broker 1%</small><b class="num">${fm(m.price*0.01)}</b></div><div><small>Total</small><b class="num">${fm(tot)}</b></div></div>
       ${st.cash>=tot||on?nameInput('nm-m'+m.id,'Leave blank for an FX name','buy|m'+m.id+'|'+m.id):''}
@@ -2857,12 +2977,12 @@ function vStart(){
 
 const GROUPS=[
   {k:'home',l:'Bridge',tabs:['overview','kpi','meeting'],i:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
-  {k:'fleet',l:'Fleet',tabs:['fleet','map','contracts','sp'],i:'<path d="M3 16l2 4h14l2-4z"/><path d="M6 16V9h12v7"/><path d="M12 9V4"/><path d="M9 6h6"/>'},
+  {k:'fleet',l:'Fleet',tabs:['fleet','life','map','contracts','sp'],i:'<path d="M3 16l2 4h14l2-4z"/><path d="M6 16V9h12v7"/><path d="M12 9V4"/><path d="M9 6h6"/>'},
   {k:'crew',l:'Crew',tabs:['crewing','crew','payroll','safety'],i:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.4 5 2.8 5 5.8"/>'},
   {k:'office',l:'Shore',tabs:['hq','depts','hr'],i:'<rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h5v12h-5"/><path d="M7.5 7h4M7.5 11h4M7.5 15h4"/>'},
   {k:'money',l:'Finance',tabs:['finance','company'],i:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.5"/>'}
 ];
-const TABLABEL={overview:'Noon report',kpi:'KPI',meeting:'Management review',fleet:'Fleet',map:'Positions',contracts:'Chartering',sp:'S&P',crewing:'Crewing',crew:'Crew list',payroll:'Wage scale',safety:'HSQE',depts:'Departments',hr:'Shore staff',hq:'Head office',finance:'Accounts',company:'Company'};
+const TABLABEL={overview:'Noon report',kpi:'KPI',meeting:'Management review',fleet:'Fleet',life:'Condition & life',map:'Positions',contracts:'Chartering',sp:'S&P',crewing:'Crewing',crew:'Crew list',payroll:'Wage scale',safety:'HSQE',depts:'Departments',hr:'Shore staff',hq:'Head office',finance:'Accounts',company:'Company'};
 const groupOf=t=>GROUPS.find(g=>g.tabs.includes(t))||GROUPS[0];
 let tipsOn=(()=>{try{return localStorage.getItem('fx-tips')==='1'}catch(e){return false}})();
 /* ---------- 3D views (three.js): harbour with your fleet, and head office buildings ---------- */
@@ -3022,9 +3142,9 @@ function render(){
   if(!TABS.some(t=>t[0]===tab))tab='overview';
   const vac=st.ships.reduce((a,s)=>a+RK.filter(r=>!s.crew[r]).length,0),noHead=OPS.filter(d=>!st.heads[d]).length,exh=aboard(st,p=>p.fat>=80).length;
   const mp=meetPending();
-  const flag={kpi:DK().filter(kCause).length,hq:st.hq&&hqCrowd()?1:0,meeting:mp,crewing:vac,depts:noHead,hr:st.omorale<45?1:0,safety:exh};
+  const flag={life:st.ships.filter(x=>lifeOf(x).left<=24).length,kpi:DK().filter(kCause).length,hq:st.hq&&hqCrowd()?1:0,meeting:mp,crewing:vac,depts:noHead,hr:st.omorale<45?1:0,safety:exh};
   const gdot=g=>g.tabs.reduce((a,t)=>a+(flag[t]||0),0);
-  const body=(tab==='overview'?liveCard():'')+{hq:vHQ,kpi:vKPI,overview:vOverview,meeting:vMeeting,fleet:vFleet,map:vMap,contracts:vContracts,depts:vDepts,hr:vHR,crewing:vCrewing,crew:vCrew,safety:vSafety,payroll:vPayroll,sp:vSP,finance:vFinance,company:vCompany}[tab]();
+  const body=(tab==='overview'?liveCard():'')+{hq:vHQ,kpi:vKPI,overview:vOverview,meeting:vMeeting,fleet:vFleet,life:vLife,map:vMap,contracts:vContracts,depts:vDepts,hr:vHR,crewing:vCrewing,crew:vCrew,safety:vSafety,payroll:vPayroll,sp:vSP,finance:vFinance,company:vCompany}[tab]();
   const G=groupOf(tab);
   app.innerHTML=`<header class="top"><div class="wrap">
     <div class="top-row"><div class="brand"><span class="logo" aria-hidden="true">FX</span><div><div class="co">${esc(st.company)}</div><div class="when">${whenTxt()}</div></div></div>
@@ -3172,8 +3292,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='d-loa'&&design){design.loa=+t.value;const S=buildSpec(design.cls,design),o=document.getElementById('d-loa-out'),m=document.getElementById('d-sum');if(o)o.innerHTML=loaRead(S,design.cls);if(m)m.innerHTML=designSum(S);return}if(t.id&&(t.id.startsWith('nm-')||t.id==='co-name'))drafts[t.id]=t.value});
 document.addEventListener('change',e=>{if(e.target.id==='d-loa'&&design)render();if(e.target.id==='bo-cls'&&bo){bo.cls=e.target.value;bo.quote=null;confirmKey=null;render()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.enter)return;e.preventDefault();const [a,,v]=t.dataset.enter.split('|');act(a,v)});
-function start(data){const d=data&&data.st&&(data.st.v===3||data.st.v===4)?data.st:null;const o=d||load();if(o)adopt(o);else st=null;if(data&&data.tab)tab=data.tab;if(data&&data.kpiMode)kpiMode=data.kpiMode;if(data&&data.fleetTab)fleetTab=data.fleetTab;if(data&&data.spTab)spTab=data.spTab;if(data&&data.spMode)spMode=data.spMode;if(data&&data.design)design=data.design;if(data&&data.mapReg)mapReg=data.mapReg;if(data&&data.mapSel)mapSel=data.mapSel;if(data&&data.crewSel)crewSel=data.crewSel;if(data&&data.fleetType)fleetType=data.fleetType;if(data&&data.fleetView)fleetView=data.fleetView;if(data&&data.fleetFilt)fleetFilt=data.fleetFilt;render();syncClock()}
-window.claude?.hot?.snapshot?.(()=>({st,tab,kpiMode,fleetTab,spTab,spMode,design,mapReg,mapSel,crewSel,fleetType,fleetView,fleetFilt}));
+function start(data){const d=data&&data.st&&(data.st.v===3||data.st.v===4)?data.st:null;const o=d||load();if(o)adopt(o);else st=null;if(data&&data.tab)tab=data.tab;if(data&&data.kpiMode)kpiMode=data.kpiMode;if(data&&data.kpiOpen)kpiOpen=data.kpiOpen;if(data&&data.fleetTab)fleetTab=data.fleetTab;if(data&&data.spTab)spTab=data.spTab;if(data&&data.spMode)spMode=data.spMode;if(data&&data.design)design=data.design;if(data&&data.mapReg)mapReg=data.mapReg;if(data&&data.mapSel)mapSel=data.mapSel;if(data&&data.crewSel)crewSel=data.crewSel;if(data&&data.fleetType)fleetType=data.fleetType;if(data&&data.fleetView)fleetView=data.fleetView;if(data&&data.fleetFilt)fleetFilt=data.fleetFilt;render();syncClock()}
+window.claude?.hot?.snapshot?.(()=>({st,tab,kpiMode,kpiOpen,fleetTab,spTab,spMode,design,mapReg,mapSel,crewSel,fleetType,fleetView,fleetFilt}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 
