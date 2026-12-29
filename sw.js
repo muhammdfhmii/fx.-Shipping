@@ -1,4 +1,4 @@
-const CACHE='fx-shipping-v27';
+const CACHE='fx-shipping-v28';
 const FILES=['./','./index.html','./classic.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 const EXT=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>Promise.all(EXT.map(u=>fetch(u,{mode:'cors'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{}))))));self.skipWaiting()});
