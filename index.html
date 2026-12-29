@@ -18,7 +18,7 @@ img{max-width:100%}
 [hidden]{display:none!important}
 </style>
 <title>FX Shipping</title>
-<meta name="claude:search" content="FX Shipping is a shipping company CEO management game. The player sets KPI targets, annual bonus and dismissal rules, managers run chartering, crewing, safety, technical, finance and HR, and ships are bought, built and sold. Blue and white interface with a 3D harbour.">
+<meta name="claude:search" content="FX Shipping is a shipping company CEO management game. The player sets KPI targets, annual bonus and dismissal rules, managers run chartering, crewing, safety, technical, finance and HR, and ships are bought, built and sold. Players choose their own starting cash and fleet, set a CEO salary, take leave and can list the company in an IPO. Blue and white interface with a 3D harbour.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -509,6 +509,11 @@ h2::after{display:none}
 .lifebar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:14px 0 6px}.lifebar i{display:block;height:100%;background:var(--accent)}.lifebar i.mid{background:var(--warn)}.lifebar i.low{background:var(--bad)}
 .exitl{display:grid}.exitl>div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.exitl>div:first-child{border-top:0}
 .money.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* founder, CEO and IPO */
+.cashin{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-weight:700}.cashin input{flex:1;min-width:0;max-width:180px;font-size:24px;font-weight:800;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 12px}
+.opt-grid.o2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.start .card{margin:0}.start .cus{display:grid;gap:14px}
+.card>:not(.setting)+.setting{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 /* KPI scorecard */
 .p-bad{background:var(--bad-soft);color:var(--bad)}
 .kscore{display:grid;justify-items:end;gap:4px;flex:none}.kscore>b{font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em}
@@ -692,7 +697,7 @@ const ALLOW=[
 ];
 const MAINT=[{label:'Minimum',mult:0.85,decay:1.45},{label:'Standard',mult:1,decay:1},{label:'Premium',mult:1.25,decay:0.65}];
 const MINREP=[0,3.5,4];const PREM=[0,0.05,0.1,0.15];const DOCKAT=[0,60,65,70];
-const EXP={wages:'Crew wages, overtime and leave',food:'Crew food',allow:'Crew allowances and bonuses',fuel:'Bunkers',port:'Port and agency charges',insur:'Insurance (H&M and P&I)',stores:'Stores, spares and lube oil',mgmt:'Ship management',repair:'Repairs and breakdowns',dock:'Dry docking',train:'Crew training',recruit:'Recruitment and crew travel',staff:'Department heads',opay:'Office staff salaries, EPF and SOCSO',oben:'Office staff benefits and training',obonus:'Office staff year-end bonus',budget:'Department operating budgets',sever:'Severance and notice pay',bad:'Bad debts written off',office:'Head office, branches and divisions',setup:'Division and office set-up',hseq:'safety programme',interest:'Loan interest',penalty:'Claims, fines and penalties',commission:'Broker commissions',standby:'Standby pay for crew on leave'};
+const EXP={wages:'Crew wages, overtime and leave',food:'Crew food',allow:'Crew allowances and bonuses',fuel:'Bunkers',port:'Port and agency charges',insur:'Insurance (H&M and P&I)',stores:'Stores, spares and lube oil',mgmt:'Ship management',repair:'Repairs and breakdowns',dock:'Dry docking',train:'Crew training',recruit:'Recruitment and crew travel',staff:'Department heads',ceo:'CEO salary and bonus',ipo:'IPO and listing costs',opay:'Office staff salaries, EPF and SOCSO',oben:'Office staff benefits and training',obonus:'Office staff year-end bonus',budget:'Department operating budgets',sever:'Severance and notice pay',bad:'Bad debts written off',office:'Head office, branches and divisions',setup:'Division and office set-up',hseq:'safety programme',interest:'Loan interest',penalty:'Claims, fines and penalties',commission:'Broker commissions',standby:'Standby pay for crew on leave'};
 const PLANS={
   a:{nama:'Container & Bulk',desc:'One container feeder and two bulk carriers. Easiest start.',ships:[['feeder',11],['supra',9],['handy',14]],cash:22e6},
   b:{nama:'Tanker & Bunker',desc:'One MR product tanker and two bunker tankers at Singapore. Less cash.',ships:[['mr',13],['bunk',8],['bunk',16]],cash:19e6},
@@ -743,7 +748,7 @@ const STAGES=[['Contract signed',0,0.2],['Steel cutting',0.25,0.1],['Keel laying
 const NOSPEC={k:1,fm:1,em:1,om:1,pm:1,vm:1,saf:0,dm:1,bd:1,eq:[],eng:'conv',loa:null,flag:null,yard:null};
 
 let drafts={};let st=null,tab='overview',confirmKey=null,startPlan='a',showPool=null,fleetTab='all',renaming=null,nameMsg=null,spTab='all',spMode='buy',design=null,mapReg='all',mapSel=null,mapFocus=null,fleetType='all',fleetView='cards',fleetFilt='all',fleetOpen=null,bulkSel=[],bo=null;
-const TABS=[['overview','Overview'],['kpi','KPI'],['meeting','Meeting'],['fleet','Fleet'],['life','Condition'],['map','Map'],['contracts','Contracts'],['depts','Departments'],['hr','HR & Office'],['hq','Office space'],['crewing','Crewing'],['crew','Crew List'],['safety','Safety'],['payroll','Crew Pay'],['sp','Buy & Sell'],['finance','Finance'],['company','Company']];
+const TABS=[['overview','Overview'],['kpi','KPI'],['meeting','Meeting'],['ceo','CEO'],['ipo','IPO'],['fleet','Fleet'],['life','Condition'],['map','Map'],['contracts','Contracts'],['depts','Departments'],['hr','HR & Office'],['hq','Office space'],['crewing','Crewing'],['crew','Crew List'],['safety','Safety'],['payroll','Crew Pay'],['sp','Buy & Sell'],['finance','Finance'],['company','Company']];
 const OPS=['chartering','crewing','marine','technical','finance'];
 const DNAME={chartering:'Chartering',crewing:'Crewing',marine:'HSQE',technical:'Technical',finance:'Finance',hr:'HR & Admin'};
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -805,7 +810,7 @@ const oPay=()=>OPAY[st.opay].v;
 function effStaff(d){return Math.max(0,st.staff[d]-0.5*((st.ramp&&st.ramp[d])||0))}
 function coverage(d){if(d==='hr')return Math.min(1,(1+effStaff('hr'))*12/Math.max(1,officeHeads()-1-st.staff.hr));return Math.min(1,(1+effStaff(d))*DPER[d]/Math.max(1,st.ships.length))}
 function prodMult(){return (st.hq&&hqCrowd()?0.95:1)*clamp(0.8+st.omorale*0.0033,0.82,1.1)*(1+ob('train')/8000)*(ob('flex')?0.98:1)}
-function eff(d){const h=st.heads[d];return Math.min(1.15,(h?h.skill/5:0.2)*coverage(d)*BUDGET[st.budget[d]].f*prodMult()*kDrive(d))}
+function eff(d){const h=st.heads[d];return Math.min(1.15,(h?h.skill/5:0.2)*coverage(d)*BUDGET[st.budget[d]].f*prodMult()*kDrive(d)*ceoMult())}
 function deptBudget(d){const n=st.ships.length,m=BUDGET[st.budget[d]].m;const base=d==='hr'?5000+1000*officeHeads():d==='finance'?6000+2000*n:8000+4000*n;return Math.round(base*m/500)*500}
 function officeCost(){const n=staffCount();return {pay:n*oPay()*1.145,ben:n*(ob('med')+ob('train')+ob('team')),heads:DK().reduce((a,d)=>a+(st.heads[d]?st.heads[d].pay:0),0),budget:DK().reduce((a,d)=>a+deptBudget(d),0),rent:hqRent()+50000*st.divs.length+st.offices.reduce((a,k)=>a+OFFICES[k].mo,0)}}
 function moraleParts(){
@@ -953,7 +958,7 @@ function upgrade(o){
   (o.ships||[]).forEach(sh=>RK.forEach(r=>{if(sh.crew[r])humanize(sh.crew[r])}));(o.pool||[]).forEach(humanize);
   if(o.pol.rotation==null)o.pol.rotation=0;o.hold=o.hold||[];o.promoLog=o.promoLog||[];
   if(!o.pol.natOff)o.pol.natOff=[...NAT_DEF];if(!o.pol.natRat)o.pol.natRat=[...NAT_DEF];if(o.pol.natMix==null)o.pol.natMix=0;
-  kpiInit(o);if(o.insM==null)o.insM=1;o.meetCd=o.meetCd||{};if(o.waiver==null)o.waiver=0;
+  kpiInit(o);ceoInit(o);if(o.insM==null)o.insM=1;o.meetCd=o.meetCd||{};if(o.waiver==null)o.waiver=0;
   (o.ships||[]).forEach(sh=>{if(sh.size==null)sh.size=CLS[sh.cls].ratings;if(!sh.jr)staffJr(sh);RK.forEach(r=>{const p=sh.crew[r];if(p&&p.rankM==null){p.rankM=Math.round(rnd(3,14));p.lastShip=sh.id;p.shipM=Math.min(p.onb||0,12)}})});(o.pool||[]).forEach(p=>{if(p.rankM==null)p.rankM=Math.round(rnd(3,14))});
   if(!o.hq)o.hq={k:'std',fit:1,until:(o.m||0)+36,inc:1,since:o.m||0};
   o.v=4;return o;
@@ -969,11 +974,13 @@ function fresh(company,plan){
   upgrade(st);
   const startStaff={chartering:1,crewing:1,marine:0,technical:1,finance:1,hr:0};
   DK().forEach(d=>{st.heads[d]=genHead(d,3);st.staff[d]=startStaff[d];st.hc[d]=startStaff[d]});
-  const P=PLANS[plan];P.ships.forEach(([c,a])=>{st.ships.push(newShip(c,a,true));if(!st.divs.includes(segOf(c)))st.divs.push(segOf(c))});st.cash=P.cash;
+  const P=plan==='x'?cusPlan():PLANS[plan],fn=P.ships.length;if(P.divs)st.divs.push(...P.divs);
+  ['chartering','crewing','marine','technical','finance'].forEach(d=>{st.staff[d]=st.hc[d]=Math.max(st.staff[d],Math.ceil(fn/DPER[d])-1)});
+  P.ships.forEach(([c,a])=>{st.ships.push(newShip(c,a,true));if(!st.divs.includes(segOf(c)))st.divs.push(segOf(c))});st.cash=P.cash;
   st.morale=moraleTarget();st.omorale=oMoraleTarget();
-  st.startNW=netWorth();st.yearNW=st.startNW;st.target=Math.round(st.startNW*1.08/1e6)*1e6;st.reviewNW=st.startNW;
+  st.startNW=netWorth();st.yearNW=st.startNW;st.target=Math.round(st.startNW*1.08/1e6)*1e6;st.reviewNW=st.startNW;st.tierMax=plan==='x'?tierIdx():0;
   genOffers();refillMarket(false);refreshBids();
-  addLog('You have been appointed CEO of '+company+'. Board target for 2027: net worth of '+fm(st.target)+'.','');
+  addLog('You founded '+company+' with '+fm(st.cash)+' and '+(fn||'no')+' ship'+(fn===1?'':'s')+'. You own 100%. Board target for 2027: net worth of '+fm(st.target)+'.','');
   autoCharter((t,tn,c)=>addLog(t,tn,c));
   genAgenda();
   save();
@@ -1551,7 +1558,7 @@ function officeMonth(note,mStart){
 /* ---------- turn ---------- */
 function endMonth(){
   if(!st||st.over||(st.queue.length&&!catching))return;
-  const s=st,notes=[],done=[],mStart=s.m;s._k={};const note=(t,tone,cat)=>{notes.push({t,tone});addLog(t,tone,cat)};
+  const s=st,notes=[],done=[],mStart=s.m;s._k={};wasAway=!!s.ceo.away;const note=(t,tone,cat)=>{notes.push({t,tone});addLog(t,tone,cat)};
   meetClose(note,done);
   const te=eff('technical');
   const payYard=amt=>{const pay=Math.min(Math.max(0,s.cash),amt);capOut(pay);const rest=amt-pay;if(rest>0)s.loan+=rest;return rest};
@@ -1594,7 +1601,7 @@ function endMonth(){
   if(s.pol.rotation){const sb=s.pool.filter(p=>p.lastShip&&shipById(p.lastShip)).length;if(sb)spend('standby',sb*1200)}
   genPromos();autoCrew(note);autoCrewJr(note);autoTrain();autoDock(note);
   if(mStart%12===2&&av('fest')){const b=s.ships.reduce((a,sh)=>a+shipBasic(sh),0)*0.5;spend('allow',b);note('Festive bonus of '+fm(b)+' paid to all crew.','good')}
-  officeMonth(note,mStart);hqMonth(note,mStart);kpiMonth(note,mStart,done);
+  officeMonth(note,mStart);hqMonth(note,mStart);ceoMonth(note);kpiMonth(note,mStart,done);
   if(s.hseq)spend('hseq',190000);spend('interest',s.loan*effRate()/12);
   if(mStart%3===2&&s.loan>0){const due=Math.min(s.loan,r10k(s.loan*0.025)),pay=Math.min(due,Math.max(0,s.cash));s.cash-=pay;s.loan-=pay;
     if(pay<due){s.board-=5;s.rate+=0.005;note('Missed part of the quarterly loan repayment ('+fm(due-pay)+' unpaid). The bank raised the rate by 0.5%.','bad','fin')}else note('Quarterly loan repayment of '+fm(due)+' paid to the bank.','','fin')}
@@ -1605,6 +1612,7 @@ function endMonth(){
   SEGS.forEach(k=>{s.idx[k]=clamp(s.idx[k]+gauss()*0.06+(1-s.idx[k])*0.08,0.6,1.6)});
   s.prevBunker=s.bunker;s.bunker=clamp(s.bunker*(1+gauss()*0.045)+(2680-s.bunker)*0.08,2000,4000);s.bunkerHist.push(s.bunker);s.bunkerHist=s.bunkerHist.slice(-24);
   s.scrap=clamp(s.scrap*(1+gauss()*0.04),1600,2500);
+  ipoMonth(note,mStart);
   const rev=sumObj(s.cur.rev),exp=sumObj(s.cur.exp);
   s.hist.push({m:mStart,rev,exp,net:rev-exp,revD:{...s.cur.rev},expD:{...s.cur.exp},cap:{...s.cur.cap}});s.hist=s.hist.slice(-48);s.cur=newLedger();
   s.m++;fix();
@@ -1632,15 +1640,15 @@ function boardReview(){
   else if(pct>-3){d=-5;v='The board is worried about the fall in company value.'}else{d=-12;v='The board is disappointed and wants a recovery plan.'}
   if(s.rep<35){d-=5;v+=' Low charterer reputation was raised.'}if(s.empRep<35){d-=3;v+=' Poor crewing standards were raised.'}const ni=s.incLog.filter(x=>x.m>=s.m-3).length;if(ni>=3){d-=4;v+=' '+ni+' crew incidents this quarter worry the directors.'}
   s.board=clamp(s.board+d,0,100);s.reviewNW=nw;s.queue.push({kind:'board',prev,nw,pct,v,d,q:((s.m/3-1)%4)+1,y:yearOf(s.m-1)});
-  if(s.board<20)s.over={type:'fired',why:'The board of directors lost confidence in your leadership.'};
+  if(s.board<20)lostBoard();
 }
 function annualReview(){
   const s=st,nw=netWorth(),hit=nw>=s.target,y=yearOf(s.m-1),ytd=s.hist.filter(x=>yearOf(x.m)===y);
   const d=hit?12:(nw>=s.yearNW?-3:-10);s.board=clamp(s.board+d,0,100);
-  const old=s.target;s.yearNW=nw;s.reviewNW=nw;s.target=Math.round(nw*1.08/1e6)*1e6;
+  const old=s.target;s.yearNW=nw;s.reviewNW=nw;s.target=Math.round(nw*(listed()?1.1:1.08)/1e6)*1e6;ceoYear(hit);
   s.queue.push({kind:'annual',y,nw,old,hit,d,rev:ytd.reduce((a,x)=>a+x.rev,0),exp:ytd.reduce((a,x)=>a+x.exp,0),next:s.target});
   addLog('Annual meeting '+y+': target '+(hit?'achieved':'missed')+'. New target for '+(y+1)+': '+fm(s.target)+'.',hit?'good':'bad');
-  if(s.board<20)s.over={type:'fired',why:'The board of directors lost confidence in your leadership.'};
+  if(s.board<20)lostBoard();
 }
 
 /* ---------- actions ---------- */
@@ -1652,7 +1660,7 @@ function act(a,v){
   if(a==='tips'){tipsOn=!tipsOn;try{localStorage.setItem('fx-tips',tipsOn?'1':'0')}catch(e){}render();return}
   if(a==='group'){const g=GROUPS.find(x=>x.k===v);if(!g)return;const last=(window._lastTab||{})[v];tab=last&&g.tabs.includes(last)?last:g.tabs[0];confirmKey=null;showPool=null;renaming=null;nameMsg=null;render();window.scrollTo(0,0);return}
   if(a==='tab'){tab=v;(window._lastTab=window._lastTab||{})[groupOf(v).k]=v;confirmKey=null;showPool=null;renaming=null;nameMsg=null;render();window.scrollTo(0,0);return}
-  if(hqAct(a,v)||kpiAct(a,v))return;
+  if(ceoAct(a,v)||hqAct(a,v)||kpiAct(a,v))return;
   if(a==='3dtoggle'){FX3D.toggle();render();return}
   if(a==='3dreset'){FX3D.reset();return}
   if(a==='open3d'){tab='fleet';fleetTab='all';fleetType='all';fleetView='list';fleetOpen=+v;render();window.scrollTo(0,0);return}
@@ -1910,7 +1918,7 @@ function kpiMonth(note,mStart,done){
   const s=st,K=s.kpi,C=s._k||{},ships=s.ships.filter(x=>x.status!=='delivery'),off=aboard(s);delete s._k;
   const rdy=ships.filter(x=>x.wasSea||(x.status==='idle'&&manned(x)&&canTrade(x))),sea=ships.filter(x=>x.wasSea).length;
   const need=ships.reduce((a,x)=>a+4+sizeOf(x),0),have=ships.reduce((a,x)=>a+Math.min(4+sizeOf(x),crewCount(x)),0);
-  const n=ships.length,appr=DK().reduce((a,d)=>a+s.hc[d],0),stf=staffCount(),quit=s.oLeft.filter(x=>x.m===mStart).reduce((a,x)=>a+x.n,0),rv=sumObj(s.cur.rev),ex=sumObj(s.cur.exp);
+  const n=ships.length,appr=DK().reduce((a,d)=>a+s.hc[d],0),stf=staffCount(),quit=s.oLeft.filter(x=>x.m===mStart).reduce((a,x)=>a+x.n,0),rv=sumObj(s.cur.rev),ex=sumObj(s.cur.exp)-(s.cur.exp.ipo||0)-(s.cur.exp.ceo||0);
   const m={util:[sea*100,rdy.length],tce:[(C.tce||0)*100,C.mkt||0],man:[have*100,need],comp:[off.reduce((a,x)=>a+x.p.comp,0),off.length],ret:[(C.back||0)*100,C.left||0],
     inc:[s.incLog.filter(x=>x.m===mStart).length*12,n],cul:[s.culture,1],rest:[off.filter(x=>x.p.fat<75).length*100,off.length],cond:[ships.reduce((a,x)=>a+x.cond,0),n],off:[(C.off||0)*360,n],
     coll:[(C.paid||0)*100,C.arr||0],mar:[(rv-ex)*100,rv],post:[Math.min(stf,appr)*100,appr],turn:[quit*1200,stf+quit],mor:[s.omorale,1],
@@ -1952,8 +1960,9 @@ function bestChoice(q){
   if(q.id==='yearEnd')return st.cash>3e6?2:1;
   return 0;
 }
+let wasAway=false;
 function delegate(done){
-  if(!st.kpi.deleg)return;
+  if(!st.kpi.deleg&&!wasAway)return;
   for(let g=0;g<40;g++){
     const i=st.queue.findIndex(q=>q.kind==='event'&&!q.result&&EVENTS[q.id]&&OWNER[q.id]&&st.heads[OWNER[q.id]]);if(i<0)return;
     const q=st.queue.splice(i,1)[0],d=OWNER[q.id],h=st.heads[d],sh=q.ship!=null?shipById(q.ship):null;
@@ -2115,6 +2124,165 @@ function vLife(){
   <h2>When ships leave the fleet</h2><section class="card"><div class="exitl">${Object.entries(by).sort((a,b)=>(a[0]==='Now'?0:+a[0])-(b[0]==='Now'?0:+b[0])).map(([y,s])=>`<div><b class="num">${y}</b><span>${s.map(esc).join(', ')}</span></div>`).join('')}</div></section>
   <h2>Ship by ship, shortest life first</h2><div class="ships">${l.map(x=>lifeCard(x.sh)).join('')}</div>`;
 }
+
+/* ---------- founder start: your own cash and fleet ---------- */
+const custom={cash:30,fleet:{handy:2,bunk:1},age:2,seg:'bulk'};
+const CAGE=[['New',0],['5 years',5],['12 years',12],['17 years',17]],CMAX=30;
+const cusN=()=>Object.values(custom.fleet).reduce((a,b)=>a+b,0);
+function cusPlan(){const ships=[];Object.entries(custom.fleet).forEach(([c,n])=>{for(let i=0;i<n;i++){const a=CAGE[custom.age][1];ships.push([c,a?Math.round(a+rnd(-2,2)):0])}});return {ships,cash:custom.cash*1e6,divs:ships.length?[]:[custom.seg]}}
+const cusVal=()=>Object.entries(custom.fleet).reduce((a,[c,n])=>a+n*CLS[c].value*Math.max(0.2,1-CAGE[custom.age][1]*0.022),0);
+const cusSum=()=>`<div><span>Cash</span><span class="num">${fm(custom.cash*1e6)}</span></div><div><span>Fleet, about</span><span class="num">${fm(cusVal())}</span></div><div class="tot"><span>Company worth at start</span><b class="num">${fm(custom.cash*1e6+cusVal())}</b></div>`;
+function vCustom(){
+  const n=cusN(),picked=Object.entries(custom.fleet).filter(x=>x[1]);
+  return `<section class="card"><h3>Starting cash</h3><div class="cashin"><span>RM</span><input id="cs-cash" type="number" inputmode="decimal" min="1" max="5000" step="1" value="${custom.cash}" aria-label="Starting cash in millions of ringgit"><span>million</span></div>
+      <div class="natchips">${[10,30,100,300,1000].map(v=>`<button type="button" data-a="cuscash" data-v="${v}" aria-pressed="${custom.cash===v}">RM ${v>=1000?v/1000+'B':v+'M'}</button>`).join('')}</div></section>
+    <section class="card"><div class="ship-head"><h3>Starting ships</h3><b class="num">${n} of ${CMAX}</b></div>
+      ${picked.length?`<div class="perks">${picked.map(([c,k])=>`<span>${k} × ${esc(CLS[c].nama)}</span>`).join('')}</div>`:`<p class="muted small" style="margin:8px 0 0">No ships. You start with an open ${SEG[custom.seg]} division and buy your first ship yourself.</p>`}
+      <div class="natchips" style="margin-top:14px">${SEGS.map(s=>`<button type="button" data-a="cusseg" data-v="${s}" aria-pressed="${custom.seg===s}">${SEG[s]}</button>`).join('')}</div>
+      ${Object.entries(CLS).filter(([k,c])=>c.seg===custom.seg).map(([k,c])=>`<div class="wage-row"><div style="flex:1;min-width:130px"><b>${esc(c.nama)}</b><div class="muted small">${c.size}</div></div><div class="stepper kst"><button type="button" data-a="cusship" data-v="${k}:-1" aria-label="Remove one ${esc(c.nama)}" ${custom.fleet[k]?'':'disabled'}>−</button><b>${custom.fleet[k]||0}</b><button type="button" data-a="cusship" data-v="${k}:1" aria-label="Add one ${esc(c.nama)}" ${n>=CMAX?'disabled':''}>+</button></div></div>`).join('')}
+      <div class="setting"><h3>Age of ships</h3><div class="seg">${CAGE.map((x,i)=>`<button type="button" data-a="cusage" data-v="${i}" aria-pressed="${custom.age===i}">${x[0]}</button>`).join('')}</div></div></section>
+    <section class="card pl" id="cus-sum">${cusSum()}</section>`;
+}
+/* ---------- the CEO: salary, personal money, energy and leave ---------- */
+const LIFE=[{l:'Simple',c:5e3,e:2},{l:'Comfortable',c:15e3,e:3.5},{l:'Luxury',c:60e3,e:5}];
+const LEAVE=[{k:'d3',l:'Long weekend',d:3,e:10},{k:'d5',l:'One week',d:5,e:17},{k:'d10',l:'Two weeks',d:10,e:32},{k:'d20',l:'One month',d:20,e:55}];
+const TRIPS=[{l:'Stay home',c:0,e:0},{l:'Langkawi',c:6e3,e:4},{l:'Japan',c:25e3,e:8},{l:'Europe',c:60e3,e:12}];
+const ASSETS={car:{n:'Executive car',c:450e3,e:0.4,d:'A quiet ride to the office.'},apt:{n:'City apartment',c:1.8e6,e:0.8,d:'Ten minutes from work.'},house:{n:'Hillside bungalow',c:6e6,e:1.2,d:'A garden and real quiet.'},yacht:{n:'Motor yacht',c:18e6,e:1.6,d:'Your own ship, for weekends.'}};
+let lvPick={k:1,t:0,act:null};
+function ceoInit(o){
+  if(!o.ceo)o.ceo={sal:25e3,bank:300e3,own:1,energy:85,days:12,life:0,bonus:0,assets:[],away:null,auto:0,took:0,log:[]};
+  if(!o.ipo)o.ipo={stage:'private',cool:0,payout:1,hist:[]};
+}
+const listed=()=>st.ipo.stage==='listed';
+const control=()=>st.ceo.own>0.5;
+const salFair=()=>Math.min(300e3,20e3+3e3*st.ships.length);
+const salStep=n=>n<50e3?5e3:n<100e3?10e3:25e3;
+function takeHome(s){let t=0,p=0;[[5e3,0.05],[15e3,0.14],[40e3,0.23],[100e3,0.27],[1e12,0.3]].forEach(([c,r])=>{if(s>p)t+=(Math.min(s,c)-p)*r;p=c});return Math.round(s-t)}
+const ceoRest=()=>LIFE[st.ceo.life].e+st.ceo.assets.reduce((a,k)=>a+ASSETS[k].e,0);
+const ceoLoad=()=>7+Math.min(5,st.ships.length*0.2)+(st.kpi.deleg?0:3)+(listed()?1.5:0)+(st.ipo.stage==='filing'?3:0);
+const actHead=()=>{const a=st.ceo.away;return a&&st.heads[a.act]||null};
+/* a tired CEO, or a weak stand-in, slows every department a little */
+function ceoMult(){const c=st.ceo;if(!c)return 1;let m=c.energy<15?0.9:c.energy<30?0.95:1;const a=c.away;if(a){const h=actHead();m*=1-(h?(5-h.skill)*0.012:0.07)*a.d/20}return m}
+const ceoMood=()=>{const e=st.ceo.energy;return e>=65?['Fresh','p-voy']:e>=30?['Working hard','p-idle']:['Exhausted','p-bad']};
+function ceoLog(t,x){st.ceo.log.unshift({m:st.m,t,x});st.ceo.log=st.ceo.log.slice(0,12)}
+const equity=d=>{st.cash+=d;['target','yearNW','reviewNW'].forEach(k=>st[k]+=d)};
+function ceoMonth(note){
+  const s=st,c=s.ceo,fair=salFair();
+  if(c.sal){spend('ceo',c.sal*1.13);c.bank+=takeHome(c.sal);const r=c.sal/fair;if(r>(listed()?1.3:1.6)){s.board-=listed()?1.5:0.8;s.oShock-=0.6}}
+  if(c.bank<LIFE[c.life].c&&c.life){c.life=0;note('You cannot afford your lifestyle any more, so you cut back to simple living.','bad')}
+  c.bank=Math.max(0,c.bank-LIFE[c.life].c);
+  c.days=Math.min(36,c.days+2);
+  if(!c.away&&(c.auto||catching)&&c.energy<40&&c.days>=10){const act=bestAct();c.away={k:2,d:10,t:0,act};c.days-=10}
+  if(c.energy<=8&&!c.away){c.away={k:3,d:20,t:0,act:bestAct(),sick:1};s.board-=4}
+  if(c.away){const a=c.away,h=actHead(),g=LEAVE[a.k].e+TRIPS[a.t].e;c.energy+=g-ceoLoad()*(1-a.d/20)+ceoRest();c.took+=a.d;
+    const t=(a.sick?'Your doctor ordered a month of rest. ':'You took leave: '+LEAVE[a.k].l.toLowerCase()+(a.t?' in '+TRIPS[a.t].l:' at home')+'. ')+(h?h.name+' was acting CEO.':'Nobody was in charge while you were away.');
+    note(t,a.sick?'bad':'good');ceoLog(t);if(h&&h.skill<=2)note(h.name+' struggled as acting CEO, so work slowed down.','bad');c.away=null}
+  else c.energy+=ceoRest()-ceoLoad();
+  c.energy=clamp(c.energy,0,100);
+  if(c.energy<30)note('You are exhausted and it slows every department. Take leave.','bad');
+}
+const bestAct=()=>{const d=DK().filter(x=>st.heads[x]).sort((a,b)=>st.heads[b].skill-st.heads[a].skill)[0];return d||null};
+const divRoom=()=>{const L=st.hist.slice(-12),p=L.reduce((a,x)=>a+x.net,0),out=L.length?L[L.length-1].exp:0;return Math.max(0,Math.floor(Math.min(st.cash-out*1.5,p-(st.ceo.dv||0))/1e5)*1e5)};
+function vCEO(){
+  const c=st.ceo,[ml,mc]=ceoMood(),stake=stakeVal(),as=c.assets.reduce((a,k)=>a+ASSETS[k].c,0),fair=salFair(),r=c.sal/fair,lim=listed()?1.3:1.6,a=c.away,room=divRoom(),L=LEAVE[lvPick.k],T=TRIPS[lvPick.t],act=lvPick.act&&st.heads[lvPick.act]?lvPick.act:bestAct(),can=c.days>=L.d&&c.bank>=T.c,net=ceoRest()-ceoLoad();
+  return `<section class="card hero-card">${ART.scene('office','banner')}<div class="ship-head"><div><span class="chip">Founder and CEO</span><div class="muted small" style="margin-top:8px">Personal wealth</div><div class="big num" style="font-size:26px">${fm(c.bank+stake+as)}</div></div><span class="pill ${mc}">${ml}</span></div>
+    <div class="kpis k3">${kpi('Personal cash',fm(c.bank))}${kpi('Your stake',(c.own*100).toFixed(c.own===1?0:1)+'%')}${kpi('Stake value',fm(stake))}</div>
+    ${condBar('Your energy',c.energy)}<p class="muted small" style="margin:8px 0 0">${net<0?'Falls about '+Math.abs(net).toFixed(1)+' a month at this workload.':'Holding steady at this workload.'} Below 30, every department slows down.</p></section>
+  <h2>Take leave</h2><section class="card">${a?`<div class="voyage" style="margin-top:0"><b>${LEAVE[a.k].l} booked</b>${a.t?' in '+TRIPS[a.t].l:' at home'}. ${actHead()?esc(actHead().name)+' is acting CEO.':'No acting CEO.'} You are away during the next month end.</div><div class="actions"><button type="button" class="btn" data-a="lvcancel">Cancel leave</button></div>`:
+    `<div class="ship-head"><div><h3>How long</h3><div class="muted small">You earn 2 leave days a month.</div></div><b class="num" style="white-space:nowrap">${c.days} days left</b></div>
+    <div class="opt-grid o2">${LEAVE.map((x,i)=>optBtn('lvk',i,lvPick.k===i,x.l,x.d+' days, energy +'+x.e,'',c.days<x.d)).join('')}</div>
+    <div class="setting"><h3>Where to</h3><div class="opt-grid o2">${TRIPS.map((x,i)=>optBtn('lvt',i,lvPick.t===i,x.l,x.e?'Extra energy +'+x.e:'Free',x.c?fm(x.c)+' from your pocket':'',c.bank<x.c)).join('')}</div></div>
+    <div class="setting"><h3>Acting CEO</h3><div class="muted small">Pick a strong manager. A weak one slows the company while you are away.</div><div class="natchips">${DK().filter(d=>st.heads[d]).map(d=>`<button type="button" data-a="lva" data-v="${d}" aria-pressed="${act===d}">${DNAME[d]} · ${st.heads[d].skill}★</button>`).join('')||'<span class="down small">No managers. Appoint one first.</span>'}</div></div>
+    <div class="actions"><button type="button" class="btn primary" style="flex:1" data-a="lvgo" ${can?'':'disabled'}>${can?'Book '+L.l.toLowerCase()+(T.c?' · '+fm(T.c):''):c.days<L.d?'Not enough leave days':'Not enough personal cash'}</button></div>`}
+    <div class="setting"><h3>Automatic leave</h3><div class="seg"><button type="button" data-a="lvauto" data-v="0" aria-pressed="${!c.auto}">I decide</button><button type="button" data-a="lvauto" data-v="1" aria-pressed="${!!c.auto}">Two weeks when tired</button></div></div></section>
+  <h2>Your salary</h2><section class="card"><div class="wage-row" style="padding-top:0"><div style="flex:1;min-width:130px"><b>Monthly salary</b><div class="muted small">Take-home about <b class="num" style="color:var(--ink)">${fm(takeHome(c.sal))}</b> after tax and EPF.</div></div><div class="stepper"><button type="button" data-a="csal" data-v="-1" aria-label="Lower salary" ${c.sal<=0?'disabled':''}>−</button><b>${fm(c.sal)}</b><button type="button" data-a="csal" data-v="1" aria-label="Raise salary" ${c.sal>=1e6?'disabled':''}>+</button></div></div>
+    <p class="small ${r>lim?'down':'muted'}" style="margin:0">${r>lim?'<b>Too high.</b> The '+(listed()?'shareholders':'board')+' and your office staff are unhappy.':'Normal for a company your size is about '+fm(fair)+'.'}</p>
+    <div class="setting"><h3>Your annual bonus</h3><div class="muted small">Paid only when the company meets its yearly target. Same rule as your managers.</div><div class="seg">${[0,2,4,6].map(n=>`<button type="button" data-a="cbon" data-v="${n}" aria-pressed="${c.bonus===n}">${n?n+' mo':'None'}</button>`).join('')}</div></div>
+    <div class="setting"><h3>Lifestyle</h3><div class="seg">${LIFE.map((x,i)=>`<button type="button" data-a="clife" data-v="${i}" aria-pressed="${c.life===i}">${x.l}<br><small class="num">${fm(x.c)}/mo</small></button>`).join('')}</div></div></section>
+  <h2>Money between you and the company</h2><section class="card">${listed()?`<p class="small" style="margin:0">The company is listed, so dividends follow the payout policy in Finance → IPO & shares. You receive ${(c.own*100).toFixed(1)}% of each one.</p>`:`<h3>Take a dividend</h3><div class="muted small">From the last 12 months of profit. Up to <b class="num" style="color:var(--ink)">${fm(room)}</b> today. Your share is ${(c.own*100).toFixed(0)}%.</div><div class="actions">${[0.25,0.5,1].map(p=>{const v=Math.floor(room*p/1e5)*1e5;return `<button type="button" class="btn" data-a="cdiv" data-v="${p}" ${v<1e5?'disabled':''}>${fm(v)}</button>`}).join('')}</div>
+    <div class="setting"><h3>Put your own money in</h3><div class="actions">${[0.25,0.5,1].map(p=>{const v=Math.floor(c.bank*p/1e4)*1e4;return `<button type="button" class="btn" data-a="cinj" data-v="${p}" ${v<1e4?'disabled':''}>${fm(v)}</button>`}).join('')}</div></div>`}</section>
+  <h2>Things to own</h2><section class="card">${Object.entries(ASSETS).map(([k,x])=>`<div class="wage-row"><div style="flex:1;min-width:130px"><b>${x.n}</b><div class="muted small">${x.d} Rest +${x.e} a month.</div></div>${c.assets.includes(k)?'<span class="pill p-voy">Yours</span>':`<button type="button" class="btn" data-a="cbuy" data-v="${k}" ${c.bank<x.c?'disabled':''}>${fm(x.c)}</button>`}</div>`).join('')}</section>
+  ${c.log.length?`<h2>Your diary</h2><section class="card"><ul class="log">${c.log.map(x=>`<li><span class="m">${mlabel(x.m)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></section>`:''}`;
+}
+/* ---------- IPO and shares (rules simplified for the game) ---------- */
+const EXCH={my:{n:'Bursa Malaysia',nw:150e6,pf:10e6,cost:6e6,mult:1,d:'Home market. Easiest to qualify for.'},sg:{n:'Singapore Exchange',nw:350e6,pf:30e6,cost:14e6,mult:1.07,d:'Knows shipping well. Better valuation.'},us:{n:'New York Stock Exchange',nw:1.2e9,pf:100e6,cost:45e6,mult:1.18,d:'The biggest investors and the highest bar.'}};
+const IPCT=[0.2,0.25,0.3,0.4,0.49],IPR=[{l:'Low',m:0.87,d:'Sells out easily'},{l:'Fair',m:1,d:'Balanced'},{l:'High',m:1.14,d:'May fail'}],PAYO=[0,0.2,0.4,0.6];
+const IPSTEP=['Banks and lawyers appointed','Prospectus approved','Roadshow with investors','Listing day'];
+let ipoPick={ex:'my',pct:1,pr:1};
+const prof12=()=>st.hist.slice(-12).reduce((a,x)=>a+x.net,0);
+function coVal(mult){const nw=Math.max(1e6,netWorth());return nw*(0.75+clamp(prof12()/nw*2,-0.25,0.6))*(0.85+st.board/400)*(0.95+st.rep/1000)*(mult||1)}
+const mcap=()=>listed()?st.ipo.price*st.ipo.shares:coVal();
+const stakeVal=()=>mcap()*st.ceo.own;
+const rm2=n=>'RM '+n.toFixed(2);
+const ipoOdds=pr=>1.12+(st.board-50)/160+(st.rep-50)/220+(st.divs.reduce((a,d)=>a+st.idx[d],0)/Math.max(1,st.divs.length)-1)*0.6-(IPR[pr].m-1)*1.8;
+function ipoMonth(note,mStart){
+  const s=st,I=s.ipo;if(I.cool>0)I.cool--;
+  if(I.stage==='filing'){I.left--;const i=3-I.left;if(I.left>0){note('IPO: '+IPSTEP[i-1].toLowerCase()+'. Next: '+IPSTEP[i].toLowerCase()+'.','good','fin');return}
+    const X=EXCH[I.ex],dm=ipoOdds(I.pr)+gauss()*0.12;spend('ipo',X.cost/2);
+    if(dm<0.8){I.stage='private';I.cool=6;s.board-=6;note('The IPO was pulled. Not enough investors at that price.','bad','fin');s.queue.push({kind:'ipo',ok:0,ex:X.n,cost:X.cost});return}
+    const pre=coVal(X.mult)*IPR[I.pr].m*(dm<1?0.93:1),p=IPCT[I.pct],old=100e6,nu=Math.round(old*p/(1-p)),price=pre/old,gross=price*nu,fee=gross*0.03;
+    equity(gross-fee);s.ceo.own*=1-p;I.stage='listed';I.shares=old+nu;I.offer=price;I.price=price*clamp(1+(dm-1)*0.35+(1-IPR[I.pr].m)*0.7,0.85,1.4);I.hist=[+price.toFixed(3),+I.price.toFixed(3)];I.since=mStart;I.q=0;s.rep+=6;s.board=Math.max(s.board,60);
+    note(s.company+' listed on '+X.n+' at '+rm2(price)+' a share and raised '+fm(gross-fee)+'.','good','fin');ceoLog('Rang the bell at '+X.n+'. Your company is now public.');
+    s.queue.push({kind:'ipo',ok:1,ex:X.n,price,open:I.price,raised:gross-fee,own:s.ceo.own,cap:I.price*I.shares});return}
+  if(I.stage!=='listed')return;
+  spend('ipo',120e3);
+  const fair=coVal(EXCH[I.ex].mult)/I.shares,was=I.hist[Math.max(0,I.hist.length-4)];I.price=Math.max(0.05,(I.price+(fair-I.price)*0.22)*(1+gauss()*0.045));I.hist=I.hist.concat(+I.price.toFixed(3)).slice(-24);
+  I.q+=sumObj(s.cur.rev)-sumObj(s.cur.exp);
+  if(mStart%3===2){const pay=PAYO[I.payout],want=Math.max(0,I.q)*pay,amt=Math.min(want,Math.max(0,s.cash*0.4));
+    if(amt>1e5){equity(-amt);const mine=amt*s.ceo.own;s.ceo.bank+=mine;s.board+=pay>=0.4?3:1.5;note('Dividend of '+fm(amt)+' paid, '+(amt/I.shares*100).toFixed(1)+' sen a share. You received '+fm(mine)+'.','good','fin')}
+    else if(I.q>1e6){s.board-=2.5;note('Shareholders are unhappy: the quarter was profitable but no dividend was paid.','bad','fin')}
+    const ch=I.price/was-1;if(ch<-0.12){s.board-=3;note('The share price fell '+Math.round(-ch*100)+'% this quarter.','bad','fin')}else if(ch>0.12){s.board+=3;note('The share price rose '+Math.round(ch*100)+'% this quarter.','good','fin')}I.q=0}
+}
+function vIPO(){
+  const I=st.ipo,c=st.ceo;
+  if(I.stage==='listed'){const d=I.price/I.offer-1,L=I.hist,ck=k=>confirmKey===k,mv=(a,l,t,dis,k)=>`<div class="wage-row"><div style="flex:1;min-width:150px"><b>${l}</b><div class="muted small">${t}</div></div><button type="button" class="btn ${ck(k)?'danger':''}" data-a="${a}" ${dis?'disabled':''}>${dis||(ck(k)?'Confirm':'Do it')}</button></div>`,mc=mcap(),wait=I.act>st.m?'In '+(I.act-st.m)+' mo':'';
+    return `<section class="card"><div class="ship-head"><div><span class="chip">${EXCH[I.ex].n}</span><div class="muted small" style="margin-top:8px">Share price</div><div class="big num" style="font-size:30px">${rm2(I.price)}</div></div><b class="num ${d<0?'down':'up'}">${d>=0?'+':''}${Math.round(d*100)}% since IPO</b></div>
+      ${kSpark(L,I.offer,rm2)}<div class="muted small">Dashed line: IPO price ${rm2(I.offer)}</div>
+      <div class="kpis k3">${kpi('Market value',fm(mc))}${kpi('Net asset value',fm(netWorth()))}${kpi('Profit, 12 months',fm(prof12()),prof12()<0?'down':'')}${kpi('Your stake',(c.own*100).toFixed(1)+'%',control()?'':'down')}${kpi('Your shares',fm(stakeVal()))}${kpi('Shareholder trust',Math.round(st.board)+'/100',st.board<35?'down':'')}</div>
+      ${control()?'<p class="muted small" style="margin:12px 0 0">You hold more than half the votes, so shareholders cannot remove you.</p>':'<div class="warnbox">You hold half the votes or less. If shareholder trust drops below 20, they will vote you out.</div>'}</section>
+    <h2>Dividend policy</h2><section class="card"><div class="seg">${PAYO.map((p,i)=>`<button type="button" data-a="ipay" data-v="${i}" aria-pressed="${I.payout===i}">${p?p*100+'%':'None'}</button>`).join('')}</div><p class="muted small" style="margin:10px 0 0">Share of quarterly profit paid to shareholders. More builds trust, less keeps cash for ships.</p></section>
+    <h2>Share moves</h2><section class="card">${mv('iplace','Issue 10% new shares','Raises about '+fm(mc*0.1*0.92)+' for the company. Your stake shrinks.',wait,'iplace')}${mv('ibuyb','Buy back 5% of shares','Costs the company '+fm(mc*0.05*1.03)+'. Your stake grows and trust rises.',wait||(st.cash<mc*0.05*1.03*1.3?'Low cash':''),'ibuyb')}${mv('isell','Sell 5% from your stake','You receive '+fm(mc*0.05*0.97)+' personally. Trust falls.',wait||(c.own<=0.1?'Stake too low':''),'isell')}${mv('iadd','Buy 1% yourself','Costs you '+fm(mc*0.01*1.02)+' from personal cash.',c.bank<mc*0.01*1.02?'Low cash':c.own>0.9?'Limit':'','iadd')}<p class="muted small" style="margin:10px 0 0">Big share moves need 6 months between them.</p></section>`}
+  const X=EXCH[ipoPick.ex],nw=netWorth(),pf=prof12(),mo=st.hist.length,rq=[['Net asset value '+fm(X.nw),nw>=X.nw,fm(nw)],['12-month profit '+fm(X.pf),pf>=X.pf,fm(pf)],['12 months of accounts',mo>=12,mo+' mo'],['Board confidence 50',st.board>=50,Math.round(st.board)],['Finance Manager in post',!!st.heads.finance,st.heads.finance?'Yes':'Vacant']],ok=rq.every(r=>r[1]),val=coVal(X.mult)*IPR[ipoPick.pr].m,p=IPCT[ipoPick.pct],raise=val*p/(1-p)*0.97,od=ipoOdds(ipoPick.pr);
+  if(I.stage==='filing')return `<section class="card">${ART.scene('money','banner')}<span class="chip">IPO on ${EXCH[I.ex].n}</span><div class="ship-name" style="margin-top:8px">${I.left} month${I.left>1?'s':''} to listing day</div><div class="krows">${IPSTEP.map((s,i)=>`<div><span>${s}</span><b class="${i<3-I.left?'up':'muted'}">${i<3-I.left?'Done':i===3-I.left?'Now':'Next'}</b><small></small></div>`).join('')}</div><p class="muted small" style="margin:10px 0 0">Selling ${IPCT[I.pct]*100}% at a ${IPR[I.pr].l.toLowerCase()} price. Keep profit and board confidence up until listing day.</p></section>`;
+  return `<section class="card">${ART.scene('money','banner')}<span class="chip">Private company</span><div class="ship-name" style="margin-top:8px">Take ${esc(st.company)} public</div><p class="muted small" style="margin:6px 0 0">Sell new shares to raise cash with no loan. In return, shareholders expect profit, dividends and a fair CEO salary.</p><div class="kpis k3">${kpi('Company value',fm(coVal()))}${kpi('You own',(c.own*100).toFixed(0)+'%')}${kpi('Listing takes','3 months')}</div></section>
+    <h2>Stock exchange</h2><section class="card"><div class="opt-grid">${Object.entries(EXCH).map(([k,x])=>optBtn('iex',k,ipoPick.ex===k,x.n,x.d,'Cost '+fm(x.cost))).join('')}</div>
+      <div class="krows">${rq.map(r=>`<div><span>${r[0]}</span><b class="${r[1]?'up':'down'}">${r[1]?'Ready':'Not yet'}</b><small class="num">${r[2]}</small></div>`).join('')}</div></section>
+    <h2>The offer</h2><section class="card"><h3>How much to sell</h3><div class="seg">${IPCT.map((v,i)=>`<button type="button" data-a="ipct" data-v="${i}" aria-pressed="${ipoPick.pct===i}">${Math.round(v*100)}%</button>`).join('')}</div>
+      <div class="setting"><h3>Share price</h3><div class="seg">${IPR.map((v,i)=>`<button type="button" data-a="ipr" data-v="${i}" aria-pressed="${ipoPick.pr===i}">${v.l}<br><small>${v.d}</small></button>`).join('')}</div></div>
+      <div class="kpis k3">${kpi('Company raises',fm(raise))}${kpi('Price a share',rm2(val/100e6))}${kpi('You keep',Math.round((1-p)*c.own*100)+'%')}${kpi('Investor demand',od>=1.08?'Strong':od>=0.92?'Fair':'Weak',od<0.92?'down':'')}</div>
+      <div class="actions"><button type="button" class="btn ${confirmKey==='ipo'?'danger':'primary'}" style="flex:1" data-a="ipogo" ${ok&&!I.cool&&st.cash>=X.cost?'':'disabled'}>${I.cool?'Try again in '+I.cool+' months':!ok?'Not ready to list yet':st.cash<X.cost?'Need '+fm(X.cost)+' for costs':confirmKey==='ipo'?'Confirm, pay '+fm(X.cost/2)+' now':'Start the IPO'}</button></div></section>`;
+}
+function ceoAct(a,v){
+  const go=()=>{save();render();return true},cf=k=>{if(confirmKey!==k){confirmKey=k;render();return false}confirmKey=null;return true};
+  if(a==='cuscash'){custom.cash=+v;render();return true}
+  if(a==='cusseg'){custom.seg=v;render();return true}
+  if(a==='cusage'){custom.age=+v;render();return true}
+  if(a==='cusship'){const [k,n]=v.split(':');if(!CLS[k]||(+n>0&&cusN()>=CMAX))return true;custom.fleet[k]=Math.max(0,(custom.fleet[k]||0)+(+n));render();return true}
+  const c=st&&st.ceo,I=st&&st.ipo;if(!c||st.over)return false;
+  if(a==='csal'){c.sal=v>0?Math.min(1e6,c.sal+salStep(c.sal)):Math.max(0,c.sal-salStep(c.sal-1));return go()}
+  if(a==='cbon'){c.bonus=+v;return go()} if(a==='clife'){c.life=+v;return go()} if(a==='lvauto'){c.auto=+v;return go()}
+  if(a==='lvk'||a==='lvt'){lvPick[a==='lvk'?'k':'t']=+v;render();return true} if(a==='lva'){lvPick.act=v;render();return true}
+  if(a==='lvgo'){const L=LEAVE[lvPick.k],T=TRIPS[lvPick.t];if(c.away||c.days<L.d||c.bank<T.c)return true;c.days-=L.d;c.bank-=T.c;c.away={k:lvPick.k,d:L.d,t:lvPick.t,act:lvPick.act&&st.heads[lvPick.act]?lvPick.act:bestAct()};return go()}
+  if(a==='lvcancel'){if(c.away){c.days+=c.away.d;c.bank+=TRIPS[c.away.t].c;c.away=null}return go()}
+  if(a==='cdiv'){if(listed())return true;const amt=Math.floor(divRoom()*(+v)/1e5)*1e5;if(amt<1e5)return true;equity(-amt);c.dv=(c.dv||0)+amt;c.bank+=amt*c.own;addLog('Dividend of '+fm(amt)+' paid. You received '+fm(amt*c.own)+'.','','fin');return go()}
+  if(a==='cinj'){if(listed())return true;const amt=Math.floor(c.bank*(+v)/1e4)*1e4;if(amt<1e4)return true;c.bank-=amt;equity(amt);addLog('You put '+fm(amt)+' of your own money into the company.','good','fin');return go()}
+  if(a==='cbuy'){const x=ASSETS[v];if(!x||c.assets.includes(v)||c.bank<x.c)return true;if(!cf('buy'+v))return true;c.bank-=x.c;c.assets.push(v);ceoLog('Bought: '+x.n.toLowerCase()+'.');return go()}
+  if(a==='iex'){ipoPick.ex=v;confirmKey=null;render();return true} if(a==='ipct'){ipoPick.pct=+v;confirmKey=null;render();return true} if(a==='ipr'){ipoPick.pr=+v;confirmKey=null;render();return true}
+  if(a==='ipogo'){const X=EXCH[ipoPick.ex];if(I.stage!=='private'||I.cool||netWorth()<X.nw||prof12()<X.pf||st.hist.length<12||st.board<50||!st.heads.finance||st.cash<X.cost)return true;if(!cf('ipo'))return true;Object.assign(I,{stage:'filing',left:3,...ipoPick});spend('ipo',X.cost/2);addLog('IPO started on '+X.n+'.','good','fin');return go()}
+  if(a==='ipay'&&listed()){I.payout=+v;return go()}
+  if(['iplace','ibuyb','isell','iadd'].includes(a)&&listed()){const mc=mcap();if(a!=='iadd'&&I.act>st.m)return true;
+    if((a==='ibuyb'&&st.cash<mc*0.05*1.03*1.3)||(a==='isell'&&c.own<=0.1)||(a==='iadd'&&(c.bank<mc*0.01*1.02||c.own>0.9)))return true;if(!cf(a))return true;
+    if(a==='iplace'){const nu=I.shares*0.1,amt=mc*0.1*0.92;equity(amt);c.own*=I.shares/(I.shares+nu);I.shares+=nu;I.price*=0.97;st.board-=2;addLog('Issued 10% new shares and raised '+fm(amt)+'.','good','fin')}
+    if(a==='ibuyb'){const amt=mc*0.05*1.03;equity(-amt);const mine=c.own*I.shares;I.shares*=0.95;c.own=Math.min(0.95,mine/I.shares);I.price*=1.02;st.board+=4;addLog('Bought back 5% of shares for '+fm(amt)+'.','','fin')}
+    if(a==='isell'){const amt=mc*0.05*0.97;c.own-=0.05;c.bank+=amt;I.price*=0.97;st.board-=4;ceoLog('Sold 5% of the company for '+fm(amt)+'.');addLog('The CEO sold 5% of the company.','','fin')}
+    if(a==='iadd'){const amt=mc*0.01*1.02;c.bank-=amt;c.own+=0.01;st.board+=0.5;ceoLog('Bought 1% more of the company for '+fm(amt)+'.')}
+    if(a!=='iadd')I.act=st.m+6;fix();return go()}
+  return false;
+}
+/* a founder with most of the votes cannot be fired; the bank reacts instead */
+function lostBoard(){const s=st;if(!control()){s.over={type:'fired',why:listed()?'Shareholders lost confidence and voted you out.':'The board of directors lost confidence in your leadership.'};return}
+  s.rate+=0.005;s.board=25;addLog('The board has lost confidence. You hold the votes, so you stay, but the bank raised your loan rate by 0.5%.','bad','fin')}
+function ceoYear(hit){const c=st.ceo;c.dv=0;c.took=0;if(!c.bonus||!c.sal)return;if(hit){const b=c.sal*c.bonus;spend('ceo',b);c.bank+=takeHome(b/12)*12;addLog('Company target met. Your annual bonus: '+fm(b)+'.','good')}else addLog('Company target missed, so you get no annual bonus either.','bad')}
 
 /* ---------- monthly management meeting ---------- */
 const andList=a=>{a=a.filter(Boolean);if(a.length>4)a=a.slice(0,3).concat((a.length-3)+' others');return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]};
@@ -2356,7 +2524,7 @@ function segRow(a,cur,labels){return `<div class="seg">${labels.map((l,i)=>`<but
 function polRow(k,labels){return `<div class="seg">${labels.map((l,i)=>`<button type="button" data-a="pol" data-v="${k}:${i}" aria-pressed="${st.pol[k]===i}">${l}</button>`).join('')}</div>`}
 function memoLog(cat,n){const l=st.log.filter(x=>x.cat===cat).slice(0,n);return l.length?`<ul class="log">${l.map(x=>`<li><span class="m">${mlabel(x.m)}</span><span class="${x.tone}">${esc(x.t)}</span></li>`).join('')}</ul>`:'<p class="muted small" style="margin:0">Nothing yet. Activity appears after you end the month.</p>'}
 
-const GA=['staff','opay','oben','obonus','budget','office','hseq','sever'],OPEXC=['wages','food','allow','insur','stores','mgmt'];
+const GA=['ceo','staff','opay','oben','obonus','budget','office','hseq','sever'],OPEXC=['wages','food','allow','insur','stores','mgmt'];
 function mgmtNums(){
   const h=st.hist.slice(-3),L=st.hist[st.hist.length-1],sum=(x,c)=>c.reduce((a,k)=>a+(x.expD[k]||0),0);
   const n=st.ships.length,util=n?st.ships.filter(s=>s.status==='voyage').length/n:0;
@@ -2978,21 +3146,22 @@ function vStart(){
   return `<div class="wrap start">
     <section class="hero">
       <h1>FX Shipping</h1>
-      <p>You are the new CEO of a shipping company. Set the course and the KPI, and let your managers run the ships. Reward the ones who deliver and replace the ones who do not.</p>${scene3d('port','',ART.scene('port','hero-art'))}</section>
+      <p>You are the founder and CEO of a shipping company. Set the course and the KPI, and let your managers run the ships. Reward the ones who deliver and replace the ones who do not.</p>${scene3d('port','',ART.scene('port','hero-art'))}</section>
     <label class="field">Company name<input id="co-name" maxlength="40" placeholder="FX Shipping Sdn Bhd" autocomplete="off" value="${esc(drafts['co-name']||'')}"></label>
-    <div><div style="font-weight:600;margin-bottom:8px">Choose your starting fleet</div>
-      <div class="plans">${Object.entries(PLANS).map(([k,p])=>`<button type="button" class="plan" data-a="plan" data-v="${k}" aria-pressed="${startPlan===k}">${ART.ship(p.ships[0][0]==='handy'?'bulk':p.ships[0][0],'plan-art')}<b>${p.nama}</b><span>${p.desc} Cash ${fm(p.cash)}.</span></button>`).join('')}</div></div>
+    <div><div style="font-weight:600;margin-bottom:8px">Choose how you start</div>
+      <div class="plans">${Object.entries(PLANS).map(([k,p])=>`<button type="button" class="plan" data-a="plan" data-v="${k}" aria-pressed="${startPlan===k}">${ART.ship(p.ships[0][0]==='handy'?'bulk':p.ships[0][0],'plan-art')}<b>${p.nama}</b><span>${p.desc} Cash ${fm(p.cash)}.</span></button>`).join('')}<button type="button" class="plan" data-a="plan" data-v="x" aria-pressed="${startPlan==='x'}"><b>Build your own start</b><span>Set your own starting cash, how many ships, which types and how old.</span></button></div></div>
+    ${startPlan==='x'?`<div class="cus">${vCustom()}</div>`:''}
     <button type="button" class="btn primary" style="padding:13px" data-a="begin">Start as CEO</button></div>`;
 }
 
 const GROUPS=[
-  {k:'home',l:'Bridge',tabs:['overview','kpi','meeting'],i:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
+  {k:'home',l:'Bridge',tabs:['overview','kpi','ceo','meeting'],i:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
   {k:'fleet',l:'Fleet',tabs:['fleet','life','map','contracts','sp'],i:'<path d="M3 16l2 4h14l2-4z"/><path d="M6 16V9h12v7"/><path d="M12 9V4"/><path d="M9 6h6"/>'},
   {k:'crew',l:'Crew',tabs:['crewing','crew','payroll','safety'],i:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.4 5 2.8 5 5.8"/>'},
   {k:'office',l:'Shore',tabs:['hq','depts','hr'],i:'<rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h5v12h-5"/><path d="M7.5 7h4M7.5 11h4M7.5 15h4"/>'},
-  {k:'money',l:'Finance',tabs:['finance','company'],i:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.5"/>'}
+  {k:'money',l:'Finance',tabs:['finance','ipo','company'],i:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.5"/>'}
 ];
-const TABLABEL={overview:'Noon report',kpi:'KPI',meeting:'Management review',fleet:'Fleet',life:'Condition & life',map:'Positions',contracts:'Chartering',sp:'S&P',crewing:'Crewing',crew:'Crew list',payroll:'Wage scale',safety:'HSQE',depts:'Departments',hr:'Shore staff',hq:'Head office',finance:'Accounts',company:'Company'};
+const TABLABEL={ceo:'You',ipo:'IPO & shares',overview:'Noon report',kpi:'KPI',meeting:'Management review',fleet:'Fleet',life:'Condition & life',map:'Positions',contracts:'Chartering',sp:'S&P',crewing:'Crewing',crew:'Crew list',payroll:'Wage scale',safety:'HSQE',depts:'Departments',hr:'Shore staff',hq:'Head office',finance:'Accounts',company:'Company'};
 const groupOf=t=>GROUPS.find(g=>g.tabs.includes(t))||GROUPS[0];
 let tipsOn=(()=>{try{return localStorage.getItem('fx-tips')==='1'}catch(e){return false}})();
 /* ---------- 3D views (three.js): harbour with your fleet, and head office buildings ---------- */
@@ -3152,9 +3321,9 @@ function render(){
   if(!TABS.some(t=>t[0]===tab))tab='overview';
   const vac=st.ships.reduce((a,s)=>a+RK.filter(r=>!s.crew[r]).length,0),noHead=OPS.filter(d=>!st.heads[d]).length,exh=aboard(st,p=>p.fat>=80).length;
   const mp=meetPending();
-  const flag={life:st.ships.filter(x=>lifeOf(x).left<=24).length,kpi:DK().filter(kCause).length,hq:st.hq&&hqCrowd()?1:0,meeting:mp,crewing:vac,depts:noHead,hr:st.omorale<45?1:0,safety:exh};
+  const flag={ceo:st.ceo.energy<30&&!st.ceo.away?1:0,life:st.ships.filter(x=>lifeOf(x).left<=24).length,kpi:DK().filter(kCause).length,hq:st.hq&&hqCrowd()?1:0,meeting:mp,crewing:vac,depts:noHead,hr:st.omorale<45?1:0,safety:exh};
   const gdot=g=>g.tabs.reduce((a,t)=>a+(flag[t]||0),0);
-  const body=(tab==='overview'?liveCard():'')+{hq:vHQ,kpi:vKPI,overview:vOverview,meeting:vMeeting,fleet:vFleet,life:vLife,map:vMap,contracts:vContracts,depts:vDepts,hr:vHR,crewing:vCrewing,crew:vCrew,safety:vSafety,payroll:vPayroll,sp:vSP,finance:vFinance,company:vCompany}[tab]();
+  const body=(tab==='overview'?liveCard():'')+{hq:vHQ,ceo:vCEO,ipo:vIPO,kpi:vKPI,overview:vOverview,meeting:vMeeting,fleet:vFleet,life:vLife,map:vMap,contracts:vContracts,depts:vDepts,hr:vHR,crewing:vCrewing,crew:vCrew,safety:vSafety,payroll:vPayroll,sp:vSP,finance:vFinance,company:vCompany}[tab]();
   const G=groupOf(tab);
   app.innerHTML=`<header class="top"><div class="wrap">
     <div class="top-row"><div class="brand"><span class="logo" aria-hidden="true">FX</span><div><div class="co">${esc(st.company)}</div><div class="when">${whenTxt()}</div></div></div>
@@ -3192,7 +3361,7 @@ function renderModal(){
   else if(q.kind==='board'){
     h=`${ART.scene('office','pop')}<div class="eyebrow">Board meeting · Q${q.q} ${q.y}</div><h3>${esc(q.v)}</h3>
     <div class="pl" style="margin-bottom:14px"><div><span>Net worth last quarter</span><span class="num">${fm(q.prev)}</span></div><div><span>Net worth now</span><b class="num">${fm(q.nw)}</b></div><div><span>Change</span><span class="num ${q.pct<0?'down':'up'}">${q.pct>=0?'+':''}${q.pct.toFixed(1)}%</span></div><div><span>Year target</span><span class="num">${fm(st.target)}</span></div><div class="tot"><span>Board confidence</span><span class="num">${Math.round(st.board)}/100 (${q.d>=0?'+':''}${q.d})</span></div></div>
-    ${st.board<35&&!st.over?'<p class="down">If board confidence falls below 20, you will be fired.</p>':''}<button type="button" class="btn primary" data-a="next">Continue</button>`}
+    ${st.board<35&&!st.over?'<p class="down">'+(control()?'Below 20, the bank raises your loan rate.':'Below 20, you will be voted out.')+'</p>':''}<button type="button" class="btn primary" data-a="next">Continue</button>`}
   else if(q.kind==='annual'){
     h=`${ART.scene('money','pop')}<div class="eyebrow">Annual general meeting · ${q.y}</div><h3>${q.hit?'Target achieved':'Target missed'}</h3>
     <div class="pl" style="margin-bottom:14px"><div><span>Revenue ${q.y}</span><b class="num up">${fm(q.rev)}</b></div><div><span>Expenditure ${q.y}</span><span class="num">-${fm(q.exp)}</span></div><div><span>Net worth</span><b class="num">${fm(q.nw)}</b></div><div><span>Target</span><span class="num">${fm(q.old)}</span></div><div><span>Board confidence</span><span class="num">${Math.round(st.board)}/100 (${q.d>=0?'+':''}${q.d})</span></div><div class="tot"><span>New target for ${q.y+1}</span><span class="num">${fm(q.next)}</span></div></div>
@@ -3201,6 +3370,7 @@ function renderModal(){
     h=`${ART.scene('office','pop')}<div class="eyebrow">Annual appraisal · ${q.y}</div><h3>${q.rows.filter(r=>r.score!=null&&r.score>=q.pass).length} of ${q.rows.length} departments met their KPI</h3>
     <p class="muted small">Pass mark ${q.pass}.${q.bonus?' Total bonus paid '+fm(q.paid)+'.':' You set no annual bonus.'}${low?' '+low+' below your dismissal line.':''}</p>${kRows(q.rows,q)}
     <button type="button" class="btn primary" style="margin-top:14px" data-a="next">Continue</button>`}
+  else if(q.kind==='ipo'){h=`${ART.scene(q.ok?'money':'storm','pop')}<div class="eyebrow">${q.ex}</div><h3>${q.ok?esc(st.company)+' is now a public company':'The IPO was pulled'}</h3>${q.ok?`<div class="pl" style="margin-bottom:14px"><div><span>IPO price</span><b class="num">${rm2(q.price)}</b></div><div><span>First-day close</span><b class="num ${q.open<q.price?'down':'up'}">${rm2(q.open)}</b></div><div><span>Cash raised</span><b class="num up">${fm(q.raised)}</b></div><div><span>Market value</span><span class="num">${fm(q.cap)}</span></div><div><span>Your stake</span><span class="num">${(q.own*100).toFixed(1)}%</span></div></div>`:`<p>Investors would not pay that price, and ${fm(q.cost)} in costs is gone. Build trust or lower the price, then try again in 6 months.</p>`}<button type="button" class="btn primary" data-a="next">Continue</button>`}
   else if(q.kind==='tier'){
     h=`${ART.scene('port','pop')}<div class="eyebrow">Milestone reached</div><h3>${esc(st.company)} is now a ${TIERS[q.t].n}</h3><p>The board is impressed.</p>${TIERS[q.t+1]?`<p class="muted">Next level, ${TIERS[q.t+1].n}: ${TIERS[q.t+1].ships} ships, ${TIERS[q.t+1].divs} divisions and net worth ${fm(TIERS[q.t+1].nw)}.</p>`:''}<button type="button" class="btn primary" data-a="next">Continue</button>`}
   else if(q.kind==='end'){const nw=netWorth();
@@ -3295,11 +3465,11 @@ function liveCard(){
 
 function save(){try{if(st)localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function load(){try{let s=localStorage.getItem(KEY);if(!s)s=localStorage.getItem(OLDKEY);const o=s?JSON.parse(s):null;return o&&(o.v===3||o.v===4)?o:null}catch(e){return null}}
-function adopt(o){st=o;if(Array.isArray(st.queue))st.queue=st.queue.filter(q=>q&&['away','report','board','annual','tier','kpi','end'].includes(q.kind)||(q&&q.kind==='event'&&EVENTS[q.id]));const wasV3=st.v===3;upgrade(st);if(wasV3){DK().forEach(d=>{if(st.heads[d]===undefined)st.heads[d]=genHead(d,3)});st.omorale=oMoraleTarget();addLog('New departments added: Finance and HR & Admin. Office staff are now managed in Shore staff.','')}if(!st.meet){genAgenda();if(st.m>0)addLog('New: you set KPI targets, your managers run the company and report to you. See KPI on the Bridge.','good')}}
+function adopt(o){st=o;if(Array.isArray(st.queue))st.queue=st.queue.filter(q=>q&&['away','report','board','annual','tier','kpi','ipo','end'].includes(q.kind)||(q&&q.kind==='event'&&EVENTS[q.id]));const wasV3=st.v===3;upgrade(st);if(wasV3){DK().forEach(d=>{if(st.heads[d]===undefined)st.heads[d]=genHead(d,3)});st.omorale=oMoraleTarget();addLog('New departments added: Finance and HR & Admin. Office staff are now managed in Shore staff.','')}if(!st.meet){genAgenda();if(st.m>0)addLog('New: you set KPI targets, your managers run the company and report to you. See KPI on the Bridge.','good')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v);if(st&&st.owed&&!st.queue.length)setTimeout(catchUp,250)});
 setInterval(syncClock,30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncClock()});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='d-loa'&&design){design.loa=+t.value;const S=buildSpec(design.cls,design),o=document.getElementById('d-loa-out'),m=document.getElementById('d-sum');if(o)o.innerHTML=loaRead(S,design.cls);if(m)m.innerHTML=designSum(S);return}if(t.id&&(t.id.startsWith('nm-')||t.id==='co-name'))drafts[t.id]=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='cs-cash'){const n=parseFloat(t.value);if(n>0){custom.cash=clamp(n,1,5000);const o=document.getElementById('cus-sum');if(o)o.innerHTML=cusSum()}return}if(t.id==='d-loa'&&design){design.loa=+t.value;const S=buildSpec(design.cls,design),o=document.getElementById('d-loa-out'),m=document.getElementById('d-sum');if(o)o.innerHTML=loaRead(S,design.cls);if(m)m.innerHTML=designSum(S);return}if(t.id&&(t.id.startsWith('nm-')||t.id==='co-name'))drafts[t.id]=t.value});
 document.addEventListener('change',e=>{if(e.target.id==='d-loa'&&design)render();if(e.target.id==='bo-cls'&&bo){bo.cls=e.target.value;bo.quote=null;confirmKey=null;render()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.enter)return;e.preventDefault();const [a,,v]=t.dataset.enter.split('|');act(a,v)});
 function start(data){const d=data&&data.st&&(data.st.v===3||data.st.v===4)?data.st:null;const o=d||load();if(o)adopt(o);else st=null;if(data&&data.tab)tab=data.tab;if(data&&data.kpiMode)kpiMode=data.kpiMode;if(data&&data.kpiOpen)kpiOpen=data.kpiOpen;if(data&&data.fleetTab)fleetTab=data.fleetTab;if(data&&data.spTab)spTab=data.spTab;if(data&&data.spMode)spMode=data.spMode;if(data&&data.design)design=data.design;if(data&&data.mapReg)mapReg=data.mapReg;if(data&&data.mapSel)mapSel=data.mapSel;if(data&&data.crewSel)crewSel=data.crewSel;if(data&&data.fleetType)fleetType=data.fleetType;if(data&&data.fleetView)fleetView=data.fleetView;if(data&&data.fleetFilt)fleetFilt=data.fleetFilt;render();syncClock()}
