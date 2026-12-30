@@ -550,7 +550,10 @@ body:not(.starting):not(.inoffice) #hud,body:not(.inoffice) #talk{display:none}#
 #app main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}.mlist{padding:4px 18px!important}.mlist button{display:flex;justify-content:space-between;width:100%;min-height:52px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:none;font-weight:700;font-size:16px}.mlist button:first-child{border-top:0}
 #mfade{position:fixed;inset:0;z-index:11;display:grid;place-items:center;background:#0A2E6E;color:#fff;font-size:34px;opacity:0;pointer-events:none}#mfade.on{animation:mf 1.1s ease}@keyframes mf{0%{opacity:0}25%,60%{opacity:1}100%{opacity:0}}
 @media(min-width:1000px){#app{left:auto;right:16px;width:600px;top:16px;bottom:16px;border-radius:24px}.starting #app{width:auto;left:0;right:0;top:0;bottom:0}body:not(.starting):not(.inoffice) #hud{display:block}body:not(.inoffice) .hd2,body:not(.inoffice) .hm{display:none}#talk{left:auto;right:16px;bottom:16px;width:480px;padding:0}.bulkbar{bottom:12px}}
-</style>
+
+#w3rl{position:absolute;inset:0;pointer-events:none}#w3rl span{position:absolute;left:0;top:0;background:rgba(255,255,255,.94);color:#0A2E6E;font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;white-space:nowrap}#w3rl .h{background:#1556C9;color:#fff}
+.tkt{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:14px}.tkt caption{text-align:left;font-weight:800;padding-bottom:4px}.tkt th{font-size:12.5px;color:#56677F;font-weight:600;text-align:right;padding:4px 0 4px 10px}.tkt td{text-align:right;padding:6px 0 6px 10px;border-top:1px solid #DCE6F4;white-space:nowrap;font-variant-numeric:tabular-nums}.tkt :is(td,th):first-child{text-align:left;padding-left:0;white-space:normal}.tkt .t td{font-weight:800}.tkt .up{color:#1F7A4A}.tkt .down{color:#B8322A}.tk .tkn{font-size:13px;color:#56677F;margin:-4px 0 12px}.tk .notes{margin:0 0 12px;padding-left:18px}
+.tmm{display:grid;gap:2px;padding-bottom:12px}.tmm b{font-size:18px}.tmm span{font-size:14.5px}.tmm>span:last-child{color:var(--muted)}.grp{border-top:1px solid var(--line);padding:6px 0}.grp .sr:not(.hd){margin-left:22px}.srb{display:flex;gap:12px;width:100%;text-align:left;border:0;background:none;color:inherit;padding:9px 0;align-items:flex-start}.sr .tka{width:38px;height:38px;font-size:13px;background:#E7F0FD;color:#0F44A3;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}.sr.hd .tka{background:#1556C9;color:#fff}.srt{display:grid;gap:1px;min-width:0}.srt b{font-size:15.5px}.srt span{font-size:13.5px;color:var(--muted)}.srt .stars{font-size:12px;color:var(--accent)}.srx{padding:0 0 12px 50px}.srx p{margin:0 0 8px}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
@@ -775,7 +778,7 @@ const STAGES=[['Contract signed',0,0.2],['Steel cutting',0.25,0.1],['Keel laying
 const NOSPEC={k:1,fm:1,em:1,om:1,pm:1,vm:1,saf:0,dm:1,bd:1,eq:[],eng:'conv',loa:null,flag:null,yard:null};
 
 let drafts={};let st=null,tab='office',confirmKey=null,startPlan='a',showPool=null,fleetTab='all',renaming=null,nameMsg=null,spTab='all',spMode='buy',design=null,mapReg='all',mapSel=null,mapFocus=null,fleetType='all',fleetView='cards',fleetFilt='all',fleetOpen=null,bulkSel=[],bo=null;
-const TABS=[['overview','Overview'],['kpi','KPI'],['meeting','Meeting'],['mehome','Me'],['memoney','Money'],['meleave','Holiday'],['methings','Things'],['ipo','IPO'],['fleet','Fleet'],['life','Condition'],['map','Map'],['contracts','Contracts'],['depts','Departments'],['hr','HR & Office'],['hq','Office space'],['crewing','Crewing'],['crew','Crew List'],['safety','Safety'],['payroll','Crew Pay'],['sp','Buy & Sell'],['finance','Finance'],['company','Company']];
+const TABS=[['overview','Overview'],['kpi','KPI'],['meeting','Meeting'],['mehome','Me'],['memoney','Money'],['meleave','Holiday'],['methings','Things'],['ipo','IPO'],['fleet','Fleet'],['life','Condition'],['map','Map'],['contracts','Contracts'],['team','Who does what'],['depts','Departments'],['hr','HR & Office'],['hq','Office space'],['crewing','Crewing'],['crew','Crew List'],['safety','Safety'],['payroll','Crew Pay'],['sp','Buy & Sell'],['finance','Finance'],['company','Company']];
 const OPS=['chartering','crewing','marine','technical','finance'];
 const DNAME={chartering:'Chartering',crewing:'Crewing',marine:'HSQE',technical:'Technical',finance:'Finance',hr:'HR & Admin'};
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -837,7 +840,7 @@ const oPay=()=>OPAY[st.opay].v;
 function effStaff(d){return Math.max(0,st.staff[d]-0.5*((st.ramp&&st.ramp[d])||0))}
 function coverage(d){if(d==='hr')return Math.min(1,(1+effStaff('hr'))*12/Math.max(1,officeHeads()-1-st.staff.hr));return Math.min(1,(1+effStaff(d))*DPER[d]/Math.max(1,st.ships.length))}
 function prodMult(){return (st.hq&&hqCrowd()?0.95:1)*clamp(0.8+st.omorale*0.0033,0.82,1.1)*(1+ob('train')/8000)*(ob('flex')?0.98:1)}
-function eff(d){const h=st.heads[d];return Math.min(1.15,(h?h.skill/5:0.2)*coverage(d)*BUDGET[st.budget[d]].f*prodMult()*kDrive(d))}
+function eff(d){const h=st.heads[d];return Math.min(1.15,(h?h.skill/5:0.2)*coverage(d)*BUDGET[st.budget[d]].f*prodMult()*kDrive(d)*(st.cutx&&st.cutx[d]>st.m?0.95:1))}
 function deptBudget(d){const n=st.ships.length,m=BUDGET[st.budget[d]].m;const base=d==='hr'?5000+1000*officeHeads():d==='finance'?6000+2000*n:8000+4000*n;return Math.round(base*m/500)*500}
 function officeCost(){const n=staffCount();return {pay:n*oPay()*1.145,ben:n*(ob('med')+ob('train')+ob('team')),heads:DK().reduce((a,d)=>a+(st.heads[d]?st.heads[d].pay:0),0),budget:DK().reduce((a,d)=>a+deptBudget(d),0),rent:hqRent()+50000*st.divs.length+st.offices.reduce((a,k)=>a+OFFICES[k].mo,0)}}
 function moraleParts(){
@@ -896,7 +899,7 @@ function tierIdx(){const nw=netWorth(),n=st.ships.length+st.orders.length,d=st.d
 
 /* ---------- ledger ---------- */
 const newLedger=()=>({rev:{freight:0,hire:0},exp:{},cap:{buy:0,sell:0}});
-function spend(cat,amt){if(!amt)return;st.cash-=amt;st.cur.exp[cat]=(st.cur.exp[cat]||0)+amt}
+function spend(cat,amt){if(!amt)return 0;if(amt>0&&st.cutx&&CUTC[cat]&&st.cutx[CUTC[cat]]>st.m)amt=Math.round(amt*0.95);st.cash-=amt;st.cur.exp[cat]=(st.cur.exp[cat]||0)+amt;return amt}
 function earn(cat,amt){st.cash+=amt;st.cur.rev[cat]+=amt}
 function capOut(a){st.cash-=a;st.cur.cap.buy+=a}
 function capIn(a){st.cash+=a;st.cur.cap.sell+=a}
@@ -935,7 +938,7 @@ function newShip(cls,age,crewed,name){
 }
 function genOffer(cls){
   const c=CLS[cls],seg=c.seg,rs=ROUTES[seg].filter(r=>r[5]?r[5].includes(cls):!c.only),r=pick(rs.length?rs:ROUTES[seg]),base=earnBase(cls);
-  let f=(0.9+st.rep/500)*(0.95+0.1*eff('chartering'))*(1+boostFor(seg))*[1.02,1,0.98][st.pol.credit??1]*(st.slow>0?0.98:1);
+  let f=(0.9+st.rep/500)*(0.95+0.1*eff('chartering'))*(1+(segF('chartering',seg)-1)*0.5)*(1+boostFor(seg))*[1.02,1,0.98][st.pol.credit??1]*(st.slow>0?0.98:1);
   if(['tanker','gas','lng'].includes(seg))f*=(0.93+0.1*eff('marine'))*(st.nonIG?0.96:1);
   if(seg==='offshore')f*=1+0.06*malShare();
   if(seg==='offshore'||Math.random()<(seg==='lng'?0.6:0.32)){
@@ -983,7 +986,7 @@ function upgrade(o){
   if(o.idx&&o.idx.lng==null)o.idx.lng=1.05;
   if(o.culture==null)o.culture=50;o.fixes=o.fixes||{};o.invs=o.invs||[];o.voice=o.voice||[];o.nmLog=o.nmLog||[];o.incLog=o.incLog||[];if(o.press==null)o.press=0;if(o.slow==null)o.slow=0;if(o.pol.contract==null)o.pol.contract=1;
   (o.ships||[]).forEach(sh=>RK.forEach(r=>{if(sh.crew[r])humanize(sh.crew[r])}));(o.pool||[]).forEach(humanize);
-  if(o.pol.rotation==null)o.pol.rotation=0;o.hold=o.hold||[];o.promoLog=o.promoLog||[];
+  if(o.pol.rotation==null)o.pol.rotation=0;if(o.pol.rush==null)o.pol.rush=1;o.hold=o.hold||[];o.promoLog=o.promoLog||[];
   if(!o.pol.natOff)o.pol.natOff=[...NAT_DEF];if(!o.pol.natRat)o.pol.natRat=[...NAT_DEF];if(o.pol.natMix==null)o.pol.natMix=0;
   kpiInit(o);ceoInit(o);if(o.insM==null)o.insM=1;o.meetCd=o.meetCd||{};if(o.waiver==null)o.waiver=0;
   (o.ships||[]).forEach(sh=>{if(sh.size==null)sh.size=CLS[sh.cls].ratings;if(!sh.jr)staffJr(sh);RK.forEach(r=>{const p=sh.crew[r];if(p&&p.rankM==null){p.rankM=Math.round(rnd(3,14));p.lastShip=sh.id;p.shipM=Math.min(p.onb||0,12)}})});(o.pool||[]).forEach(p=>{if(p.rankM==null)p.rankM=Math.round(rnd(3,14))});
@@ -1024,7 +1027,7 @@ function autoCrew(note){
   const ce=eff('crewing'),mean=36+st.empRep*0.3+ce*24;
   st.ships.forEach(sh=>RK.forEach(r=>{
     const cur=sh.crew[r];if(cur&&!cur.flag)return;if(!cur&&isHeld(sh,r))return;
-    const seg=cseg(sh.cls),nc=clamp(Math.round(natList(r).reduce((a,k)=>a+NAT[k].av,0)/3),1,5);let cands=Array.from({length:nc},()=>genSeafarer(r,{mean,seg,boost:ce*0.15,sh})).concat(st.pool.filter(p=>p.rank===r&&natList(r).includes(p.nat)));
+    const seg=cseg(sh.cls),nc=clamp(Math.round(natList(r).reduce((a,k)=>a+NAT[k].av,0)/3),1,5);let cands=Array.from({length:nc},()=>genSeafarer(r,{mean,seg,boost:ce*0.15,sh}),0).map(p=>{p.comp=clamp(Math.round(p.comp+(segF('crewing',segOf(sh.cls))-1)*50),30,98);return p}).concat(st.pool.filter(p=>p.rank===r&&natList(r).includes(p.nat)));
     cands=cands.filter(p=>p.rep>=MINREP[st.pol.minRep]);
     if(st.pol.needStcw&&!st.pol.autoTrain)cands=cands.filter(p=>!gapsOf(p,sh.cls).length);
     if(cur)cands=cands.filter(p=>p.comp>cur.comp+4);
@@ -1035,6 +1038,7 @@ function autoCrew(note){
       else if(!over)over=p;
     }
     if(cur){cur.flag=false;note(`Crewing found no better ${RANKS[r].t} than ${cur.name} this month.`,'','crew');return}
+    if(rushOn())return;
     if(over&&!st.queue.some(q=>q.id==='premium'&&q.ship===sh.id&&q.extra&&q.extra.r===r))st.queue.push({kind:'event',id:'premium',ship:sh.id,extra:{r,p:over},title:'Crewing Manager requests approval',
       body:`${sh.name} has no ${RANKS[r].t}. The best candidate, ${over.name} (${over.nat}, competence ${over.comp}, reputation ${over.rep.toFixed(1)}), asks for ${full(over.expect)} a month. Your scale is ${full(st.wages[r])} and your policy allows up to ${full(cap)}.`});
     else note(`Crewing could not find a ${RANKS[r].t} for ${sh.name}. The ship cannot sail until one is found.`,'bad','crew');
@@ -1053,6 +1057,7 @@ function autoCharter(note){
   st.ships.filter(sh=>sh.status==='idle'&&manned(sh)&&canTrade(sh)).forEach(sh=>{
     let best=null,bs=0;
     st.offers.filter(o=>o.cls===sh.cls&&!(o.hra&&!av('hra'))).forEach(o=>{const p=estProfit(o,sh);if(p<=0)return;let s=p/o.months;if(st.pol.mode===0&&o.type==='VC')s*=1.15;if(st.pol.mode===2&&o.type==='TC')s*=1.25+o.months*0.01;if(s>bs){bs=s;best=o}});
+    if(!best)for(let g=0,G=2+Math.round(4*Math.min(1.1,eff('chartering')));g<G&&!best;g++){const o=genOffer(sh.cls);if(!(o.hra&&!av('hra'))&&estProfit(o,sh)>0)best=o}
     if(best){sh.status='voyage';sh.left=best.months;sh.c=fitFor(best,sh);st.offers=st.offers.filter(x=>x!==best);note('Fixed '+sh.name+(best.type==='VC'?' '+best.from+' → '+best.to:' on a '+best.months+'-month time charter')+' for '+best.who+'.','','charter')}
     else note('Chartering found no workable cargo for '+sh.name+' this month.','bad','charter');
   });
@@ -1192,7 +1197,7 @@ function tenderWin(sh,p,mult){
 function rollEvent(){
   const ids=Object.keys(EVENTS).filter(id=>EVENTS[id].make&&EVENTS[id].elig(st).length>0);if(!ids.length)return;
   const id=pick(ids),x=pick(EVENTS[id].elig(st));
-  if(['psc','pscCert','vetting','misconduct'].includes(id)&&Math.random()<eff('marine')*0.5){
+  if(['psc','pscCert','vetting','misconduct'].includes(id)&&Math.random()<eff('marine')*0.5*segF('marine',segOf((x.sh||x).cls))){
     const sh=x.sh||x;if(sh&&sh.name){st.rep+=1;addLog('HSQE Manager prepared '+sh.name+' well. PSC inspection passed with no deficiencies.','good','marine')}return;
   }
   const ev=EVENTS[id].make(x);
@@ -1587,7 +1592,7 @@ function endMonth(){
   if(!st||st.over||(st.queue.length&&!catching))return;
   const s=st,notes=[],done=[],mStart=s.m;s._k={};const note=(t,tone,cat)=>{notes.push({t,tone});addLog(t,tone,cat)};
   meetClose(note,done);
-  const te=eff('technical');
+  const te0=eff('technical');
   const payYard=amt=>{const pay=Math.min(Math.max(0,s.cash),amt);capOut(pay);const rest=amt-pay;if(rest>0)s.loan+=rest;return rest};
   s.orders.forEach(o=>{o.left--;const nm=o.name||'your new '+CLS[o.cls].nama;
     if(o.total&&o.left>0){const prog=1-o.left/o.total;while(o.stage<STAGES.length-1&&prog>=STAGES[o.stage][1]){const g=STAGES[o.stage],amt=r10k(o.price*g[2]),rest=payYard(amt);o.paid+=amt;note(`${g[0]} done for ${nm}. Stage payment of ${fm(amt)} paid to the shipyard${rest>0?' ('+fm(rest)+' financed by the bank)':''}.`,'','yard');o.stage++}}
@@ -1596,14 +1601,14 @@ function endMonth(){
     const sh=newShip(o.cls,0,false,o.name);if(o.spec){sh.spec=o.spec;sh.cond=o.spec.cond}else sh.cond=100;s.ships.push(sh);note(`Newbuilding ${sh.name} delivered${o.spec&&o.spec.yard?' from the '+YARDS[o.spec.yard].n:''}${rest>0?'. Shipyard financing of '+fm(rest)+' added to your loan':''}.`,'good','yard')}});
   s.orders=s.orders.filter(o=>o.left>0);
   s.ships.forEach(sh=>{
-    sh._r=0;sh._c=0;const S=(cat,x)=>{spend(cat,x);sh._c+=x},E=(cat,x)=>{earn(cat,x);sh._r+=x};
+    sh._r=0;sh._c=0;const S=(cat,x)=>{sh._c+=spend(cat,x)},E=(cat,x)=>{earn(cat,x);sh._r+=x};
     const c=CLS[sh.cls],atSea=sh.status==='voyage',cc=crewCost(sh.cls,shipBasic(sh),crewCount(sh),atSea,atSea&&sh.c&&sh.c.hra);
     sh.wasSea=atSea;S('wages',cc.wages);S('food',cc.food);S('allow',cc.allow);
     const X=sp(sh),oth=c.other*X.om;S('insur',oth*0.35*(s.insM||1));S('stores',oth*0.45*MAINT[s.maint].mult);S('mgmt',oth*0.2);
     if(sh.status==='delivery'){sh.left--;if(sh.left<=0){sh.status='idle';note(sh.name+' delivered.','good')}return}
     if(sh.status==='dock'){sh.left--;if(sh.left<=0){sh.status='idle';sh.cond=96;note(sh.name+(sh.emDock?' left emergency dry dock':' passed its special survey')+'. Condition 96%, next special survey '+dueLabel(sh)+'.','good','tech');sh.emDock=false}return}
     if(sh.status==='idle'){sh.cond=Math.max(30,sh.cond-0.6);return}
-    const k=sh.c;let off=false;
+    const k=sh.c,te=te0*segF('technical',c.seg);let off=false;
     sh.cond=Math.max(20,sh.cond-(2+Math.random()*2.5)*MAINT[s.maint].decay*X.dm*(1+sh.age/40)*(1.2-0.4*te));
     let p=(0.008+Math.max(0,65-sh.cond)*0.018)*crewMult(sh)*(1.4-0.8*te)*X.bd;if(s.hseq)p*=0.6;if(s.morale<40)p*=1.4;
     if(Math.random()<p){kCnt('off',1);shK(sh).off++;if(sh.cond<38&&!s.queue.some(q=>q.id==='bigBreak'&&q.ship===sh.id)){off=true;sh.left+=1;s.rep-=4;s.queue.push({kind:'event',id:'bigBreak',ship:sh.id,title:'Major breakdown on '+sh.name,body:`${sh.name}'s engine broke down badly. Condition is ${Math.round(sh.cond)}%.`})}else{const cost=r10k(rnd(6e5,1.4e6));S('repair',cost);shK(sh).rep+=cost;sh.left+=1;s.rep-=4;off=true;note('Engine breakdown on '+sh.name+'. Repairs '+fm(cost)+', a month lost.','bad')}}
@@ -1612,7 +1617,7 @@ function endMonth(){
     else if(!off)E('hire',k.hire);else note(sh.name+' was not working, so it earned nothing.','bad');
     sh.left--;
     if(sh.left<=0){
-      if(k.type==='VC'){sh._r+=k.rev;kCnt('arr',1);const late=Math.random()<lateChance();if(!late)kCnt('paid',1);if(late){s.recv.push({id:s.nid++,amt:k.rev,who:k.who,ship:sh.name,age:0});note(sh.name+' arrived at '+k.to+'. '+k.who+' has not paid the freight of '+fm(k.rev)+' yet. Finance is chasing it.','bad','fin')}else{earn('freight',k.rev);note(sh.name+' arrived at '+k.to+'. Freight of '+fm(k.rev)+' received.','good')}
+      if(k.type==='VC'){sh._r+=k.rev;kCnt('arr',1);const late=Math.random()<lateChance()/segF('finance',c.seg);if(!late)kCnt('paid',1);if(late){s.recv.push({id:s.nid++,amt:k.rev,who:k.who,ship:sh.name,age:0});note(sh.name+' arrived at '+k.to+'. '+k.who+' has not paid the freight of '+fm(k.rev)+' yet. Finance is chasing it.','bad','fin')}else{earn('freight',k.rev);note(sh.name+' arrived at '+k.to+'. Freight of '+fm(k.rev)+' received.','good')}
         if(isTank(sh.cls)&&av('tank'))S('allow',cc.heads*av('tank'));
         if(c.seg==='bulk'&&av('hold'))S('allow',cc.heads*av('hold'))}
       else note(sh.name+' redelivered from time charter with '+k.who+'.','good');
@@ -1626,7 +1631,7 @@ function endMonth(){
   let jOff=0,jBack=0;s.ships.forEach(sh=>(sh.jr||[]).slice().forEach(p=>{p.left--;p.exp+=1/12;if(p.left<=0&&sh.status!=='voyage'){jOff++;kCnt('left',1);if(signOffJr(sh,p)){jBack++;kCnt('back',1)}}}));if(jOff)note(jOff+' junior officers and ratings signed off'+(jBack?', '+jBack+' want to come back':'')+'.','','crew');
   s.pool=s.pool.filter(p=>++p.exAge<=(s.pol.rotation?9:6));
   if(s.pol.rotation){const sb=s.pool.filter(p=>p.lastShip&&shipById(p.lastShip)).length;if(sb)spend('standby',sb*1200)}
-  genPromos();autoCrew(note);autoCrewJr(note);autoTrain();autoDock(note);
+  genPromos();autoCrew(note);autoCrewJr(note);autoRush(note);autoTrain();autoDock(note);
   if(mStart%12===2&&av('fest')){const b=s.ships.reduce((a,sh)=>a+shipBasic(sh),0)*0.5;spend('allow',b);note('Festive bonus of '+fm(b)+' paid to all crew.','good')}
   officeMonth(note,mStart);hqMonth(note,mStart);ceoMonth();kpiMonth(note,mStart,done);
   if(s.hseq)spend('hseq',190000);spend('interest',s.loan*effRate()/12);
@@ -1701,6 +1706,7 @@ function act(a,v){
   if(!st)return;
   if(a==='end'){if(st.queue.length)return;st.clock=Date.now();tab='office';OFF.reset();endMonth();OFF.month();OFF.hud();return}
   if(a==='rtToggle'){st.rt=!liveOn();st.clock=Date.now();if(!st.rt)st.owed=0;save();render();return}
+  if(teamAct(a,v))return;
   if(a==='rush'){const list=v==='all'?st.ships.filter(s=>rushN(s)&&s.status!=='dock'):[shipById(+v)].filter(Boolean);const c=list.reduce((x,s)=>x+rushCost(s),0);if(!list.length||st.cash<c)return;list.forEach(rushShip);save();render();return}
   if(a==='accept'){
     const o=st.offers.find(x=>x.id===+v),sel=document.getElementById('sel-'+v),sh=sel&&shipById(+sel.value);
@@ -1868,7 +1874,7 @@ const KPI={
     {k:'tce',t:'TCE vs market',u:'%',dir:1,span:40,def:110,min:70,max:130,step:2,d:'Time charter equivalent earned against the market rate.'},
     {k:'cov',t:'Forward cover',u:' mo',dir:1,span:4,def:3,min:0.5,max:12,step:0.5,dp:1,d:'Average months of work already fixed per ship.'}],
   crewing:[
-    {k:'man',t:'Berths filled',u:'%',dir:1,span:8,def:99,min:80,max:100,step:1,d:'Officers and ratings on board against the crew list.'},
+    {k:'man',t:'Berths filled',u:'%',dir:1,span:8,def:99,min:80,max:100,step:1,d:'Berths filled on time. An emergency crew change does not count.'},
     {k:'comp',t:'Officer competency',u:'',dir:1,span:24,def:80,min:50,max:90,step:1,d:'Average competence of senior officers.'},
     {k:'stcw',t:'STCW compliance',u:'%',dir:1,span:20,def:100,min:80,max:100,step:1,d:'Officers holding every certificate their ship needs.'},
     {k:'ret',t:'Crew retention',u:'%',dir:1,span:35,def:65,min:20,max:95,step:5,d:'Crew signing off who want to rejoin.'}],
@@ -1951,7 +1957,7 @@ function kpiMonth(note,mStart,done){
   const rdy=ships.filter(x=>x.wasSea||(x.status==='idle'&&manned(x)&&canTrade(x))),sea=ships.filter(x=>x.wasSea).length;
   const need=ships.reduce((a,x)=>a+4+sizeOf(x),0),have=ships.reduce((a,x)=>a+Math.min(4+sizeOf(x),crewCount(x)),0);
   const n=ships.length,appr=DK().reduce((a,d)=>a+s.hc[d],0),stf=staffCount(),quit=s.oLeft.filter(x=>x.m===mStart).reduce((a,x)=>a+x.n,0),rv=sumObj(s.cur.rev),ex=sumObj(s.cur.exp)-(s.cur.exp.ipo||0)-(s.cur.exp.ceo||0);
-  const m={util:[sea*100,rdy.length],tce:[(C.tce||0)*100,C.mkt||0],man:[have*100,need],comp:[off.reduce((a,x)=>a+x.p.comp,0),off.length],ret:[(C.back||0)*100,C.left||0],
+  const m={util:[sea*100,rdy.length],tce:[(C.tce||0)*100,C.mkt||0],man:[Math.max(0,have-(s.rushM||0))*100,need],comp:[off.reduce((a,x)=>a+x.p.comp,0),off.length],ret:[(C.back||0)*100,C.left||0],
     inc:[s.incLog.filter(x=>x.m===mStart).length*12,n],cul:[s.culture,1],rest:[off.filter(x=>x.p.fat<75).length*100,off.length],cond:[ships.reduce((a,x)=>a+x.cond,0),n],off:[(C.off||0)*360,n],
     coll:[(C.paid||0)*100,C.arr||0],mar:[(rv-ex)*100,rv],post:[Math.min(stf,appr)*100,appr],turn:[quit*1200,stf+quit],mor:[s.omorale,1],
     cov:[ships.reduce((a,x)=>a+(x.status==='voyage'?x.left:0),0),n],stcw:[off.filter(x=>!gapsOf(x.p,x.sh.cls).length).length*100,off.length],nm:[s.nmLog.filter(x=>x.m===mStart).reduce((a,x)=>a+x.n,0),sea],rep:[(s.cur.exp.repair||0)/1e3,n],ga:[GA.reduce((a,k)=>a+(s.cur.exp[k]||0),0)*100,rv]};
@@ -2811,8 +2817,8 @@ function vCrewing(){
   <h2>Vacant berths</h2>
   <section class="card">${(()=>{const why=crewWhy(),sh=st.ships.filter(s=>rushN(s)&&s.status!=='dock'),cost=sh.reduce((a,s)=>a+rushCost(s),0),n=sh.reduce((a,s)=>a+rushN(s),0);
     return `<h3>Why berths stay empty</h3>${why.length?`<ul class="memo" style="margin-top:10px">${why.map(t=>`<li class="q-bad">${t}</li>`).join('')}</ul>`:'<p class="muted small" style="margin:8px 0 0">All good.</p>'}
-    <div class="setting"><h3>Emergency crew change</h3><p class="muted small" style="margin:6px 0 0">Costs more, but crew join at the next port today.</p>
-    <div class="actions"><button type="button" class="btn primary" data-a="rush" data-v="all" ${!n||st.cash<cost?'disabled':''}>${n?'Fill all '+n+' berth'+(n>1?'s':'')+' now ('+fm(cost)+')':'No open posts'}</button></div></div>`})()}</section>
+    <div class="setting"><h3>Emergency crew change</h3><p class="muted small" style="margin:6px 0 0">${rushOn()?'Crewing settles this every month and pays the agency from company cash.'+(st.rushM?' Last month: '+cntOf(st.rushM,'berth')+'.':''):st.pol.rush===0?'You handle this yourself.':'Hire a Crewing Manager and they will handle this.'}</p>${polRow('rush',['I do it myself','Crewing does it'])}
+    ${n?`<div class="actions"><button type="button" class="btn" data-a="rush" data-v="all" ${st.cash<cost?'disabled':''}>Fill all ${cntOf(n,'berth')} now (${fm(cost)})</button></div>`:''}</div>`})()}</section>
   <h2>Crew voice</h2>
   <section class="card">${st.voice.length?`<ul class="memo">${st.voice.slice(0,8).map(v=>`<li class="${v.tone==='bad'?'q-bad':v.tone==='good'?'q-good':''}"><div class="rk">${esc(v.rank)} ${esc(v.name)} · ${esc(v.ship)} · ${mlabel(v.m)}</div><div>“${esc(v.t)}”</div></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Crew messages appear after your first month.</p>'}
     <p class="tip muted small" style="margin:12px 0 0">One complaint is one person. The same complaint from many ships is a real problem.</p></section>
@@ -3198,10 +3204,10 @@ const GROUPS=[
   {k:'home',l:'Company',main:['overview','kpi'],tabs:['overview','kpi','meeting'],i:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
   {k:'fleet',l:'Fleet',main:['fleet','sp','life'],tabs:['fleet','sp','life','map','contracts'],i:'<path d="M3 16l2 4h14l2-4z"/><path d="M6 16V9h12v7"/><path d="M12 9V4"/><path d="M9 6h6"/>'},
   {k:'crew',l:'Crew',main:['crewing'],tabs:['crewing','crew','payroll','safety'],i:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.4 5 2.8 5 5.8"/>'},
-  {k:'office',l:'Shore',main:['depts','hq'],tabs:['depts','hq','hr'],i:'<rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h5v12h-5"/><path d="M7.5 7h4M7.5 11h4M7.5 15h4"/>'},
+  {k:'office',l:'Shore',main:['depts','hq'],tabs:['team','depts','hr','hq'],i:'<rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h5v12h-5"/><path d="M7.5 7h4M7.5 11h4M7.5 15h4"/>'},
   {k:'money',l:'Finance',main:['finance','ipo','company'],tabs:['finance','ipo','company'],i:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.5"/>'}
 ];
-const TABLABEL={ipo:'IPO & shares',overview:'Summary',kpi:'KPI',meeting:'Management review',fleet:'Fleet',life:'Condition & life',map:'Positions',contracts:'Chartering',sp:'Buy & sell (S&P)',crewing:'Crewing',crew:'Crew list',payroll:'Wage scale',safety:'HSQE',depts:'Departments',hr:'Shore staff',hq:'Head office',finance:'Accounts',company:'Company'};
+const TABLABEL={ipo:'IPO & shares',overview:'Summary',kpi:'KPI',meeting:'Management review',fleet:'Fleet',life:'Condition & life',map:'Positions',contracts:'Chartering',sp:'Buy & sell (S&P)',crewing:'Crewing',crew:'Crew list',payroll:'Wage scale',safety:'HSQE',team:'Who does what',depts:'Departments',hr:'Shore staff',hq:'Head office',finance:'Accounts',company:'Company'};
 const groupOf=t=>GROUPS.find(g=>g.tabs.includes(t))||GROUPS[0];
 let tipsOn=(()=>{try{return localStorage.getItem('fx-tips')==='1'}catch(e){return false}})();
 /* ---------- 3D views (three.js): harbour with your fleet, and head office buildings ---------- */
@@ -3354,12 +3360,128 @@ function scene3d(mode,hq,fallback){
     ${want?`<div class="s3-hint">${mode==='port'?'Drag to turn · tap a ship':'Drag to turn · pinch to zoom'}</div>`:''}</div>`;
 }
 
+/* ================= shore team: Manager > Heads (one vessel type each) > staff with one job each ================= */
+const exp1=k=>{const h=st.hist[st.hist.length-1];return h?h.expD[k]||0:0};
+const segShips=g=>st.ships.filter(s=>s.status!=='delivery'&&(!g||segOf(s.cls)===g)),cntOf=(n,w)=>n+' '+w+(n===1?'':'s');
+const avgOf=(l,f)=>l.length?l.reduce((a,x)=>a+f(x),0)/l.length:0;
+const SROLE={
+  chartering:[['Cargo broker','Looks for cargo and agrees the freight rate.',g=>{const l=segShips(g),i=l.filter(s=>s.status==='idle').length;return i?cntOf(i,'ship')+' still open. I am calling the brokers.':'Every ship has work. I am looking for the next cargo.'}],
+    ['Voyage operator','Runs each voyage and talks to the Master and the port agents.',g=>{const l=segShips(g).filter(s=>s.status==='voyage');return l.length?'I am following '+cntOf(l.length,'voyage')+'. '+l.sort((a,b)=>a.left-b.left)[0].name+' finishes first.':'No ship is sailing now.'}],
+    ['Bunker planner','Decides where our ships buy fuel.',()=>'We spent '+fm(exp1('fuel'))+' on fuel last month. The price is now RM '+Math.round(st.bunker).toLocaleString('en-US')+' a tonne.'],
+    ['Laytime clerk','Checks port time so nobody overcharges us.',()=>'Port and agency bills were '+fm(exp1('port'))+' last month.'],
+    ['Market analyst','Follows freight rates for every vessel type.',()=>{const l=SEGS.filter(k=>st.divs.includes(k)).sort((a,b)=>st.idx[b]-st.idx[a]);return l.length?SEG[l[0]]+' has the best market now, at '+Math.round(st.idx[l[0]]*100)+'% of normal.':'I am reading the market reports.'}]],
+  crewing:[['Officer recruiter','Finds officers and interviews them.',g=>{const v=segShips(g).reduce((a,s)=>a+rushSr(s).length,0);return v?cntOf(v,'senior post')+' still empty on board.':'Every senior post on board is filled.'}],
+    ['Crew planner','Plans who signs on, who goes home and emergency crew changes.',g=>{let n=0;segShips(g).forEach(s=>RK.forEach(r=>{const p=s.crew[r];if(p&&p.left<=2)n++}));return n?cntOf(n,'senior officer')+(n>1?' go':' goes')+' home within two months. I am lining up their relief.':'No senior officer goes home soon.'}],
+    ['Certificates officer','Checks licences and books courses.',g=>{const n=aboard(st,(p,s)=>(!g||segOf(s.cls)===g)&&gapsOf(p,s.cls).length).length;return n?cntOf(n,'officer')+(n>1?' need':' needs')+' a certificate.':'All certificates are in order.'}],
+    ['Crew travel','Books flights, visas and hotels for joining crew.',()=>'Recruitment and crew travel cost '+fm(exp1('recruit'))+' last month.'],
+    ['Crew payroll','Pays wages and overtime to everyone on board.',()=>'I paid '+fm(exp1('wages'))+' in crew wages last month.']],
+  marine:[['Vetting inspector','Gets ships ready for port and oil company inspections.',g=>{const n=segShips(g).filter(s=>s.cond<pscLine(s)).length;return n?cntOf(n,'ship')+' could fail an inspection today.':'Every ship should pass an inspection today.'}],
+    ['Safety auditor','Visits ships and checks safety on board.',()=>'Safety culture is '+Math.round(st.culture)+' out of 100.'],
+    ['Incident investigator','Finds out why accidents happen.',()=>{const n=st.incLog.filter(x=>x.m>st.m-12).length;return n?cntOf(n,'incident')+' in the last 12 months. I am closing the reports.':'No incident in the last 12 months.'}],
+    ['Rest hours officer','Makes sure crew get enough sleep.',g=>{const n=aboard(st,(p,s)=>(!g||segOf(s.cls)===g)&&p.fat>=75).length;return n?cntOf(n,'officer')+(n>1?' are':' is')+' too tired and must rest.':'Nobody on board is too tired.'}]],
+  technical:[['Superintendent','Visits ships and keeps the engines healthy.',g=>{const l=segShips(g).sort((a,b)=>a.cond-b.cond);return l.length?l[0].name+' worries me most, at '+Math.round(l[0].cond)+'% condition.':'No ship to look after yet.'}],
+    ['Spare parts buyer','Buys spares, stores and lube oil.',()=>'I spent '+fm(exp1('stores'))+' on stores and spares last month.'],
+    ['Dry dock planner','Books shipyards before the survey is due.',g=>{const l=segShips(g).filter(s=>dueIn(s)<=6);return l.length?cntOf(l.length,'ship')+' due for survey within six months.':'No survey is due in the next six months.'}],
+    ['Repair coordinator','Sends help when something breaks at sea.',()=>{const x=exp1('repair');return x?'Repairs cost '+fm(x)+' last month.':'No repair bill last month.'}]],
+  finance:[['Freight collector','Chases charterers who have not paid.',()=>{const l=st.recv;return l.length?fm(l.reduce((a,x)=>a+x.amt,0))+' still owed to us from '+cntOf(l.length,'voyage')+'.':'Everyone has paid us.'}],
+    ['Bills clerk','Checks and pays every bill.',()=>{const h=st.hist[st.hist.length-1];return h?'I paid '+fm(h.exp)+' in bills last month.':'No bills yet.'}],
+    ['Treasury officer','Manages cash and talks to the bank.',()=>st.loan>0?'Our loan is '+fm(st.loan)+'. Interest was '+fm(exp1('interest'))+' last month.':'We have no loan.'],
+    ['Cost controller','Looks for money we should not be spending.',()=>{const h=st.hist[st.hist.length-1],e=h&&Object.entries(h.expD).sort((a,b)=>b[1]-a[1])[0];return e?'Our biggest cost is '+EXP[e[0]].toLowerCase()+', '+fm(e[1])+' last month.':'Nothing to check yet.'}]],
+  hr:[['Office recruiter','Fills empty desks in the office.',()=>{const n=DK().reduce((a,d)=>a+Math.max(0,st.hc[d]-st.staff[d]),0);return n?cntOf(n,'empty post')+' to fill.':'No empty posts.'}],
+    ['Office payroll','Pays office salaries, EPF and SOCSO.',()=>'Office salaries were '+fm(exp1('opay'))+' last month.'],
+    ['Staff welfare','Looks after training, benefits and morale.',()=>'Office morale is '+Math.round(st.omorale)+' out of 100.'],
+    ['Office admin','Runs the building, computers and supplies.',()=>officeHeads()+' of our '+hqOf().desks+' desks are used.']]
+};
+const HWORK={
+  chartering:g=>{const l=segShips(g),v=l.filter(s=>s.status==='voyage').length;return v+' of '+cntOf(l.length,'ship')+' working. Market at '+Math.round(st.idx[g]*100)+'% of normal.'},
+  crewing:g=>{const l=segShips(g),v=l.reduce((a,s)=>a+rushN(s),0);return cntOf(l.reduce((a,s)=>a+crewCount(s),0),'crew member').replace('crew members','crew')+' on '+cntOf(l.length,'ship')+'. '+(v?cntOf(v,'empty berth')+'.':'All berths filled.')},
+  marine:g=>{const l=segShips(g),v=l.filter(s=>s.cond<pscLine(s)).length;return v?v+' of '+cntOf(l.length,'ship')+' not ready for inspection.':'All '+cntOf(l.length,'ship')+' ready for inspection.'},
+  technical:g=>{const l=segShips(g);return cntOf(l.length,'ship')+', average condition '+Math.round(avgOf(l,s=>s.cond))+'%.'},
+  finance:g=>{const l=segShips(g),n=l.reduce((a,s)=>a+(s.lastNet||0),0);return cntOf(l.length,'ship')+(n<0?' lost ':' made ')+fm(Math.abs(n))+' last month.'}
+};
+const HJOB={chartering:'Finds work for every SEG ship and answers for their income.',crewing:'Keeps every SEG ship fully crewed.',marine:'Keeps every SEG ship safe and ready for inspection.',technical:'Keeps every SEG ship running.',finance:'Keeps the accounts of every SEG ship.'};
+const segWord=g=>g==='gas'?'LPG':g==='lng'?'LNG':SEG[g].toLowerCase();
+const teamOf=d=>(st.team&&st.team[d])||[],headsOf=d=>teamOf(d).filter(x=>x.hd),staffById=id=>{for(const d of DK()){const x=teamOf(d).find(y=>y.id===id);if(x)return {d,x}}return null};
+const roleOf=(d,x)=>x.hd?(d==='hr'?'Deputy HR Manager':'Head of '+SEG[x.seg]):SROLE[d][x.r][0],shortRole=(d,x)=>x.hd?(d==='hr'?'Deputy':SEG[x.seg]+' head'):SROLE[d][x.r][0];
+const jobOf=(d,x)=>x.hd?(d==='hr'?'Second in charge. Supervises the HR staff.':HJOB[d].replace('SEG',segWord(x.seg))):SROLE[d][x.r][1];
+const workOf=(d,x)=>x.hd?(d==='hr'?'I supervise '+cntOf(teamOf(d).length-1,'person').replace('persons','people')+'. Office morale is '+Math.round(st.omorale)+' out of 100.':HWORK[d](x.seg)):SROLE[d][x.r][2](bossOf(d,x)&&d!=='hr'?bossOf(d,x).seg:null);
+const bossOf=(d,x)=>x.hd?null:teamOf(d).find(y=>y.id===x.b)||null;
+function newStaff(d){const n=NAMES[Math.random()<0.8?'Malaysian':pick(['Indian','Filipino','Indonesian'])]();return {id:st.nid++,n,r:0,sk:clamp(Math.round(2.8+gauss()),1,5),j:st.m,seg:null,hd:0,fresh:1}}
+function teamSync(){
+  if(!st||!st.staff)return;const T=st.team||(st.team={}),by={};segShips().forEach(s=>by[segOf(s.cls)]=(by[segOf(s.cls)]||0)+1);const segs=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+  DK().forEach(d=>{const L=T[d]||(T[d]=[]),free=x=>{const c=SROLE[d].map((_,i)=>L.filter(y=>y!==x&&!y.hd&&!y.fresh&&y.r===i).length);x.r=c.indexOf(Math.min(...c));delete x.fresh};
+    while(L.length<st.staff[d])L.push(newStaff(d));
+    while(L.length>st.staff[d]){let i=-1;L.forEach((x,k)=>{if(!x.hd)i=k});L.splice(i<0?L.length-1:i,1)}
+    if(d==='hr'){const want=L.length>1;L.forEach((x,i)=>{const h=want&&i===0?1:0;if(x.hd&&!h)x.fresh=1;x.hd=h})}
+    else{const seen={};L.forEach(x=>{if(x.hd&&(!segs.includes(x.seg)||seen[x.seg])){x.hd=0;x.seg=null;x.fresh=1}if(x.hd)seen[x.seg]=1});
+      segs.forEach(g=>{if(seen[g])return;const c=L.filter(x=>!x.hd).sort((a,b)=>b.sk-a.sk)[0];if(c){c.hd=1;c.seg=g;seen[g]=1;delete c.fresh}})}
+    L.forEach(x=>{if(!x.hd&&x.fresh)free(x)});L.sort((a,b)=>b.hd-a.hd);const H=L.filter(x=>x.hd);let i=0;L.forEach(x=>{if(!x.hd)x.b=H.length?H[i++%H.length].id:null})});
+}
+/* someone who knows the vessel type makes the department better at it */
+function segF(d,g){const L=st.team&&st.team[d];if(!L)return 1;const h=L.find(x=>x.hd&&x.seg===g);return h?1.02+(h.sk-3)*0.03:0.95}
+/* ---------- who spends what ---------- */
+const DEXP={chartering:['fuel','port','commission'],crewing:['wages','food','allow','recruit','train','standby'],marine:['hseq','penalty'],technical:['stores','repair','dock','mgmt'],finance:['interest','insur','bad','ipo'],hr:['opay','oben','staff','budget','office','setup','obonus','sever','ceo']};
+const CUTC={fuel:'chartering',port:'chartering',commission:'chartering',food:'crewing',recruit:'crewing',train:'crewing',hseq:'marine',stores:'technical',mgmt:'technical',insur:'finance',oben:'hr',budget:'hr'};
+const cutOn=d=>!!(st.cutx&&st.cutx[d]>st.m);
+function deptSpend(d,h){return h?DEXP[d].reduce((a,k)=>a+(h.expD[k]||0),0):0}
+function deptBill(d){const h=st.hist[st.hist.length-1];if(!h)return null;const p=st.hist.slice(-4,-1),tot=deptSpend(d,h),avg=p.length?p.reduce((a,x)=>a+deptSpend(d,x),0)/p.length:null;
+  return {m:h.m,tot,avg,ch:avg?Math.round((tot/avg-1)*100):null,rows:DEXP[d].map(k=>[EXP[k],h.expD[k]||0,p.length?p.reduce((a,x)=>a+(x.expD[k]||0),0)/p.length:null]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1])}}
+const chTxt=(a,b)=>{if(b==null||b<1)return '–';const c=Math.round((a/b-1)*100);return c===0?'Same':(c>0?'+':'')+c+'%'};
+const expTable=d=>{const b=deptBill(d);if(!b||!b.tot)return '<p class="tkn">No spending recorded yet.</p>';return `<table class="tkt"><caption>Expenses, ${mlabel(b.m)}</caption><thead><tr><th>Item</th><th>Spent</th><th>Change</th></tr></thead><tbody>${b.rows.slice(0,6).map(r=>`<tr><td>${esc(r[0])}</td><td>${fm(r[1])}</td><td class="${r[2]>0&&r[1]>r[2]*1.1?'down':''}">${chTxt(r[1],r[2])}</td></tr>`).join('')}<tr class="t"><td>Total</td><td>${fm(b.tot)}</td><td>${chTxt(b.tot,b.avg)}</td></tr></tbody></table>${b.avg!=null?'<p class="tkn">Change is against the average of the months before.</p>':''}`};
+const kpiTable=d=>`<table class="tkt"><caption>KPI</caption><thead><tr><th>Target</th><th>Now</th><th>Needed</th></tr></thead><tbody>${KPI[d].map(x=>{const v=kVal(d,x),ok=v!=null&&kPts(x,v)>=passMark();return `<tr><td>${esc(x.t)}</td><td class="${v==null?'':ok?'up':'down'}">${v==null?'–':kFmt(x,v)}</td><td>${kFmt(x,st.kpi.t[x.k])}</td></tr>`}).join('')}</tbody></table>`;
+const coTable=()=>{const h=st.hist[st.hist.length-1];return `<table class="tkt"><caption>${h?'Company, '+mlabel(h.m):'Company'}</caption><thead><tr><th>Department</th><th>Spent</th><th>KPI</th></tr></thead><tbody>${DK().map(d=>{const s=st.heads[d]?kScore(d):null;return `<tr><td>${DNAME[d]}</td><td>${h?fm(deptSpend(d,h)):'–'}</td><td class="${s==null?'':s>=passMark()?'up':'down'}">${s==null?'–':s}</td></tr>`}).join('')}${h?`<tr class="t"><td>${h.net>=0?'Profit':'Loss'}</td><td class="${h.net<0?'down':'up'}">${fm(Math.abs(h.net))}</td><td></td></tr>`:''}</tbody></table>`};
+/* ---------- crewing settles emergency crew changes without you ---------- */
+const rushOn=()=>st.pol.rush!==0&&!!st.heads.crewing;
+function autoRush(note){
+  st.rushM=0;if(!rushOn())return;let n=0,c=0,k=0;const left=[];
+  st.ships.filter(s=>rushN(s)&&s.status!=='dock').forEach(s=>{const x=rushCost(s);if(st.cash<x*1.2){left.push(s);return}c+=x;n+=rushN(s);k++;rushShip(s)});
+  st.rushM=n;st.queue=st.queue.filter(q=>q.id!=='premium');
+  if(n)note(st.heads.crewing.name+' settled '+cntOf(n,'emergency crew change')+' on '+cntOf(k,'ship')+' for '+fm(c)+'.','','crew');
+  if(left.length)note('Crewing had no money for an emergency crew change on '+andList(left.slice(0,3).map(s=>s.name))+(left.length>3?' and '+(left.length-3)+' more':'')+'. '+(left.length>1?'They':'It')+' cannot sail.','bad','crew');
+}
+/* ---------- actions ---------- */
+const DESKMAX=25;let teamD='chartering',teamOpen=null;
+function hireNow(d){if(st.staff[d]>=DESKMAX||st.cash<oPay())return false;spend('recruit',oPay());st.staff[d]++;st.hc[d]=Math.max(st.hc[d],st.staff[d]);st.ramp=st.ramp||{};st.ramp[d]=(st.ramp[d]||0)+1;teamSync();const x=teamOf(d).reduce((a,b)=>b.id>a.id?b:a);addLog(x.n+' joined '+DNAME[d]+' as '+roleOf(d,x)+'.','good','hr');return x}
+function sackStaff(id){const o=staffById(id);if(!o)return;spend('sever',oPay()*2);st.team[o.d]=st.team[o.d].filter(x=>x!==o.x);st.staff[o.d]--;st.hc[o.d]=Math.max(0,st.hc[o.d]-1);st.oShock-=3;teamSync();fix();addLog('You let '+o.x.n+' go from '+DNAME[o.d]+'.','bad','hr')}
+function giveSeg(id,g){const o=staffById(id);if(!o||o.d==='hr')return;const L=st.team[o.d],old=L.find(x=>x.hd&&x.seg===g);if(old===o.x)return;const was=o.x.hd?o.x.seg:null,r=o.x.r;if(old){if(was)old.seg=was;else{old.hd=0;old.seg=null;old.r=r}}o.x.hd=1;o.x.seg=g;teamSync();addLog(o.x.n+' now handles all '+segWord(g)+' ships for '+DNAME[o.d]+'.','','hr')}
+const canTrain=x=>x.sk<5&&!(x.tr>st.m-6);
+function trainStaff(id){const o=staffById(id);if(!o||!canTrain(o.x)||st.cash<8000)return false;spend('oben',8000);o.x.tr=st.m;o.x.sk++;return true}
+function teamAct(a,v){
+  if(a==='teamd'){teamD=v;teamOpen=null;tab='team';render();return true}
+  if(a==='teamo'){teamOpen=teamOpen===+v?null:+v;confirmKey=null;render();return true}
+  if(a==='hirenow'){const x=hireNow(v);if(x)teamOpen=x.id;save();render();return true}
+  if(a==='sseg'){const [i,g]=v.split(':');giveSeg(+i,g);save();render();return true}
+  if(a==='strain'){trainStaff(+v);save();render();return true}
+  if(a==='ssack'){if(confirmKey!=='s'+v){confirmKey='s'+v;render();return true}confirmKey=null;teamOpen=null;sackStaff(+v);save();render();return true}
+  return false}
+const starTxt=n=>`<span class="stars" aria-label="${n} of 5 stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`;
+function staffRow(d,x){
+  const on=teamOpen===x.id,segs=[...new Set(segShips().map(s=>segOf(s.cls)))],b=bossOf(d,x);
+  return `<div class="sr ${x.hd?'hd':''}"><button type="button" class="srb" data-a="teamo" data-v="${x.id}" aria-expanded="${on}"><span class="tka">${esc(x.n.replace(/ (bin|binti)(?= )/g,'').split(' ').slice(0,2).map(q=>q[0]).join(''))}</span><span class="srt"><b>${esc(roleOf(d,x))}</b><span>${esc(x.n)} ${starTxt(x.sk)}</span><span>${esc(jobOf(d,x))}</span></span></button>
+  ${on?`<div class="srx"><p>“${esc(workOf(d,x))}”</p>${b?`<p class="muted small">Reports to ${esc(b.n)}, ${esc(roleOf(d,b))}.</p>`:''}
+    ${d!=='hr'&&segs.length?`<div class="small muted">Vessel type to handle</div><div class="subtabs">${segs.map(g=>`<button type="button" data-a="sseg" data-v="${x.id}:${g}" aria-pressed="${!!x.hd&&x.seg===g}">${SEG[g]}</button>`).join('')}</div>`:''}
+    <div class="actions"><button type="button" class="btn" data-a="strain" data-v="${x.id}" ${canTrain(x)&&st.cash>=8000?'':'disabled'}>${x.sk>=5?'Fully trained':canTrain(x)?'Send on a course · RM 8k':'On a course recently'}</button><button type="button" class="btn danger" data-a="ssack" data-v="${x.id}">${confirmKey==='s'+x.id?'Confirm · '+fm(oPay()*2):'Let go'}</button></div></div>`:''}</div>`}
+function vTeam(){
+  teamSync();const d=teamD,h=st.heads[d],L=teamOf(d),H=headsOf(d),segs=[...new Set(segShips().map(s=>segOf(s.cls)))],un=d==='hr'?[]:segs.filter(g=>!H.some(x=>x.seg===g)),free=hqOf().desks-officeHeads(),loose=L.filter(x=>!x.hd&&!H.some(y=>y.id===x.b));
+  return `<nav class="subtabs" aria-label="Department">${DK().map(k=>`<button type="button" data-a="teamd" data-v="${k}" aria-pressed="${k===d}">${DNAME[k]} ${1*!!st.heads[k]+teamOf(k).length}</button>`).join('')}</nav>
+  <section class="card tm"><div class="tmm"><b>${esc(DEPTS[d].t)}</b><span>${h?esc(h.name)+' '+starTxt(h.skill):'<span class="down">Nobody. Tap this department in the office to hire.</span>'}</span><span>${esc(DEPTS[d].job)}</span></div>
+  ${un.length?`<div class="warnbox">Nobody handles ${andList(un.map(segWord))} yet. ${H.length||L.length?'Hire one more person for each.':'Hire someone.'} Work on those ships is weaker until then.</div>`:''}
+  ${H.map(x=>`<div class="grp">${staffRow(d,x)}${L.filter(y=>!y.hd&&y.b===x.id).map(y=>staffRow(d,y)).join('')}</div>`).join('')}${loose.length?`<div class="grp">${loose.map(y=>staffRow(d,y)).join('')}</div>`:''}
+  <div class="actions"><button type="button" class="btn primary" data-a="hirenow" data-v="${d}" ${L.length>=DESKMAX||st.cash<oPay()?'disabled':''}>${L.length>=DESKMAX?'Team is full':'Hire one more · '+fm(oPay())}</button></div>
+  <p class="muted small" style="margin:10px 0 0">${free>0?cntOf(free,'free desk')+' in this office. New people start today.':'No free desk left. People will be cramped until you rent a bigger office.'}</p></section>`;
+}
 /* ================= 3D office: the main screen. The KPI engine above runs the company; this shows the people who do it ================= */
 const OFF=(()=>{
-  const W=11,D=22,CS=.5,GW=W/CS,GD=D/CS,DPT=['chartering','crewing','marine','technical','finance','hr'];
-  const POD={};DPT.forEach((d,i)=>POD[d]={cx:i%2?8.3:2.7,z:9.4+Math.floor(i/2)*3.3});
-  const DOOR={x:5.5,z:21.2},CEO={x:.95,z:3},VIS={x:3.05,z:3},SEATS=[[7.4,1.9,0],[8.4,1.9,0],[9.4,1.9,0],[10.45,3,-Math.PI/2],[9.4,4.15,Math.PI],[8.4,4.15,Math.PI],[7.4,4.15,Math.PI]],HEADSEAT=[6.35,3,Math.PI/2];
-  let R,S,C,box,lab,ok=false,run=false,last=0,grid,people=[],me=null,stat=null,key='',cam={x:5.5,z:9.6,d:40,p:.92,tx:5.5,tz:9.6,td:40,tp:.92,yaw:0,tyaw:0},base=40,cur=null,meeting=null,ships=[],T0=0,idleT=4,slow=0;
+  const CS=.5,DPT=['chartering','crewing','marine','technical','finance','hr'],POD={},DOOR={x:5.5,z:21.2};
+  let W=11,D=22,GW=22,GD=44,PR=3,PZ=2,HZ=8,ZW=4.9,lkey='';
+  /* the floor grows with the office you rent and the people you hire */
+  function layout(){
+    const dk=hqOf().desks,n=officeHeads();W=dk>90||n>75?17:dk>35||n>30?14:11;PR=W===11?3:W===14?4:5;ZW=(W-1.2)/2;const share=Math.min(20,Math.floor(dk/6)-1),slot=DPT.map(d=>Math.max(st.staff[d],st.hc[d],share)),rows=[0,2,4].map(i=>1+Math.ceil(Math.max(slot[i],slot[i+1])/PR));
+    PZ=rows.reduce((a,b)=>a+b,0)>12?1.5:2;HZ=6+Math.max(3,Math.ceil(Math.ceil((n+4)/10)*10/Math.floor((W-3.2)/.75))*.75+1.5);HZ=Math.ceil(HZ*2)/2;let z=HZ+1.5;
+    [0,1,2].forEach(k=>{const dz=(rows[k]-1)*PZ+1.9;[0,1].forEach(c=>{POD[DPT[k*2+c]]={cx:c?W-.3-ZW/2:.3+ZW/2,z,n:slot[k*2+c],dz}});z+=dz+1.1});
+    D=Math.ceil(z+3.5);GW=W/CS;GD=D/CS;DOOR.x=W/2;DOOR.z=D-.8;return [W,D,HZ,PZ,slot].join()}
+  const CEO={x:.95,z:3},VIS={x:3.05,z:3},SEATS=[[7.4,1.9,0],[8.4,1.9,0],[9.4,1.9,0],[10.45,3,-Math.PI/2],[9.4,4.15,Math.PI],[8.4,4.15,Math.PI],[7.4,4.15,Math.PI]],HEADSEAT=[6.35,3,Math.PI/2];
+  let R,S,C,box,lab,ok=false,run=false,last=0,grid,people=[],me=null,stat=null,key='',cam={x:5.5,z:9.6,d:40,p:.92,tx:5.5,tz:9.6,td:40,tp:.92,yaw:0,tyaw:0},base=40,rl=null,rlT=0,crowd=0,cur=null,meeting=null,ships=[],T0=0,idleT=4,slow=0;
   const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
   const mats={},mat=(c,o)=>mats[c+(o||'')]||(mats[c+(o||'')]=new THREE.MeshLambertMaterial({color:c,...(o?{transparent:true,opacity:o,depthWrite:false}:{})}));
@@ -3373,12 +3495,13 @@ const OFF=(()=>{
     if(stat){S.remove(stat);stat.traverse(o=>o.geometry&&o.geometry.dispose())}stat=new THREE.Group();S.add(stat);grid=new Uint8Array(GW*GD);
     const [fl,wl]=STY[st&&st.hq?st.hq.k:'std']||STY.std,fit=st&&st.hq?st.hq.fit:0,b=Batch(),bl='#1556C9',nv='#0A2E6E',wood='#B98C5E',wh='#FFFFFF';
     b.box(W/2,-.3,D/2,W+.5,.3,D+.5,wl);b.box(W/2,-7,D/2,W+.2,6.7,D+.2,'#8FA9CC');for(let i=0;i<4;i++)b.box(W/2,-1.9-i*1.5,D+.12,W-.8,.8,.06,'#CFE1FA');
-    b.box(W/2,0,D/2,W,.02,D,fl);b.box(2.6,.02,3,5.1,.02,5.9,'#2C5FB3');b.box(8.1,.02,3,5.6,.02,5.9,'#E1E9F5');b.box(5.45,.02,13.4,1,.02,14.6,'#E9F0FA');
+    b.box(W/2,0,D/2,W,.02,D,fl);b.box(2.6,.02,3,5.1,.02,5.9,'#2C5FB3');b.box(8.1,.02,3,5.6,.02,5.9,'#E1E9F5');b.box(W/2,.02,(6.2+D)/2,1,.02,D-6.2,'#E9F0FA');b.box((W+2.2)/2,.03,(6.4+HZ-.3)/2,W-3,.02,HZ-6.7,'#C9DBF6');
     // outer walls: back tall with windows, sides low so you can see in
-    b.box(W/2,0,-.1,W+.4,.8,.2,wl);b.box(W/2,2.3,-.1,W+.4,.3,.2,wl);for(let i=0;i<=6;i++)b.box(i*W/6,.8,-.1,.16,1.5,.2,wl);b.box(-.1,0,D/2,.2,.9,D,wl);b.box(W+.1,0,D/2,.2,.9,D,wl);b.box(2.2,0,D+.1,4.6,.7,.2,wl);b.box(8.8,0,D+.1,4.6,.7,.2,wl);
+    b.box(W/2,0,-.1,W+.4,.8,.2,wl);b.box(W/2,2.3,-.1,W+.4,.3,.2,wl);for(let i=0;i<=6;i++)b.box(i*W/6,.8,-.1,.16,1.5,.2,wl);b.box(-.1,0,D/2,.2,.9,D,wl);b.box(W+.1,0,D/2,.2,.9,D,wl);[0,1].forEach(k=>b.box(k?W-(W/2-1)/2:(W/2-1)/2,0,D+.1,W/2-1,.7,.2,wl));
     // glass room frames
     [[1.8,3.6],[5.2,1],[8.95,4.1]].forEach(([x,w])=>{b.box(x,0,6,w,.35,.1,wh);b.box(x,1.55,6,w,.08,.1,bl)});b.box(5.2,0,3,.1,.35,6,wh);b.box(5.2,1.55,3,.08,.08,6,bl);[3.6,4.7,5.7,6.9].forEach(x=>b.box(x,0,6,.1,1.6,.12,bl));
-    for(let x=0;x<W;x+=CS)if(!(x>=3.5&&x<4.6)&&!(x>=5.9&&x<7))block(x+.25,6,.4,.4);block(5.2,3,.4,6);
+    for(let x=0;x<11;x+=CS)if(!(x>=3.5&&x<4.6)&&!(x>=5.9&&x<7))block(x+.25,6,.4,.4);block(5.2,3,.4,6);
+    if(W>11){const m=(11+W)/2,w=W-11;b.box(11,0,3,.1,.35,6,wh);b.box(11,1.55,3,.08,.08,6,bl);block(11,3,.4,6);b.box(m,.02,3,w-.3,.02,5.6,'#2C5FB3');b.box(m,0,1.4,w-.8,.75,1,wh);b.box(m,.85,1.4,w-1.2,.28,.5,nv);b.box(m,1.12,1.4,w-1.25,.05,.52,wh);b.box(m-w/2+1,1.15,1.4,.3,.5,.42,wh);for(let k=0;k<Math.floor((w-1.9)/.36);k++)b.box(m-w/2+1.5+k*.36,1.15,1.4,.32,.18+k%3*.1,.42,[bl,wh,'#5E9BFF'][k%3]);block(m,1.4,w-.8,1);b.box(m,0,4.6,w-1,.42,.8,bl);b.box(m,.42,4.95,w-1,.42,.2,bl);block(m,4.6,w-1,.8)}
     // CEO desk, shelves, sofa
     b.box(1.75,.68,3,.9,.08,2,wood);b.box(1.75,0,2.1,.8,.7,.1,nv);b.box(1.75,0,3.9,.8,.7,.1,nv);b.box(1.7,.76,2.55,.06,.42,.7,nv);b.box(1.85,.76,3.5,.3,.03,.42,wh);block(1.75,3,1,2);
     b.box(.95,.35,3,.6,.12,.6,nv);b.box(.62,.4,3,.12,.8,.6,nv);b.box(2.2,0,.35,3.2,1.1,.45,wood);[.9,1.5,2.1,2.9,3.4].forEach((x,i)=>b.box(x,1.1,.35,.22,.3+i%3*.1,.24,[bl,wh,nv,'#7FB0F7',wh][i]));block(2.2,.35,3.2,.5);
@@ -3387,29 +3510,29 @@ const OFF=(()=>{
     b.box(8.4,.68,3,3.2,.09,1.25,wh);b.box(7.4,0,3,.12,.7,.7,nv);b.box(9.4,0,3,.12,.7,.7,nv);block(8.4,3,3.1,.9);b.box(8.4,.95,.08,2.4,1.2,.08,nv);b.box(8.4,1.03,.13,2.2,1.04,.02,'#7FB0F7');
     SEATS.concat([HEADSEAT]).forEach(s=>chair(b,s[0],s[1],s[2],bl));
     // department pods
-    DPT.forEach((d,i)=>{const P=POD[d];b.box(P.cx-.05,.02,P.z-.3,4.7,.02,2.5,i%2^Math.floor(i/2)%2?'#DCE7F6':'#CFDDF1');desks(d).forEach((k,j)=>{b.box(k.x,.66,k.z,1.3,.07,.72,j?wh:wood);b.box(k.x-.58,0,k.z,.07,.66,.62,nv);b.box(k.x+.58,0,k.z,.07,.66,.62,nv);b.box(k.x+.22,.73,k.z+.12,.56,.34,.05,nv);b.box(k.x+.22,.73,k.z+.1,.1,.06,.2,nv);b.box(k.x-.4,.73,k.z+.1,.24,.04,.3,'#CFE1FA');if(j===1)b.cyl(k.x-.4,.77,k.z-.12,.05,.045,.12,bl,8);block(k.x,k.z,1.2,.6);chair(b,k.x,k.z-.72,0,j?bl:nv)})});
+    DPT.forEach((d,i)=>{const P=POD[d];b.box(P.cx,.02,P.z-1.1+P.dz/2,ZW-.1,.02,P.dz,i%2^Math.floor(i/2)%2?'#DCE7F6':'#C6D8F2');const T=teamOf(d);for(let j=0;j<=P.n;j++){const k=deskAt(d,j),x=T[j-1],m=j===0,w=m?1.8:1.24,c=m||x&&x.hd?wood:wh;b.box(k.x,.66,k.z,w,.07,.72,c);b.box(k.x-w/2+.06,0,k.z,.07,.66,.62,nv);b.box(k.x+w/2-.06,0,k.z,.07,.66,.62,nv);b.box(k.x+.22,.73,k.z+.12,.52,.32,.05,m||x?nv:'#AFC3E0');if(m||x){b.box(k.x-.36,.73,k.z+.1,.24,.04,.3,'#CFE1FA');if(j%3===1)b.cyl(k.x-.38,.77,k.z-.14,.05,.045,.12,bl,8)}if(m){b.box(k.x+.7,.73,k.z,.2,.2,.2,bl)}block(k.x,k.z,w-.04,.6);chair(b,k.x,k.z-.72,0,m?nv:x?bl:'#9FB9DC')}});
     // assistant
     b.box(1.2,.66,7.35,1.3,.07,.7,wood);b.box(.62,0,7.35,.07,.66,.6,nv);b.box(1.78,0,7.35,.07,.66,.6,nv);b.box(1.42,.73,7.45,.5,.32,.05,nv);block(1.2,7.35,1.3,.6);chair(b,1.2,6.65,0,nv);
     // pantry and sofa corner
-    b.box(1.6,0,18.75,2.8,.9,.6,wh);b.box(1.6,.9,18.75,2.9,.06,.7,nv);b.box(.8,.96,18.75,.4,.5,.36,nv);b.cyl(1.5,.96,18.75,.06,.05,.12,bl);b.cyl(1.75,.96,18.8,.06,.05,.12,wh);b.box(2.6,0,18.75,.5,1.6,.55,'#7FB0F7');block(1.6,18.75,2.9,.7);
-    b.cyl(2.2,0,20.4,.06,.2,.7,nv);b.cyl(2.2,.7,20.4,.55,.55,.05,wh,20);block(2.2,20.4,.9,.9);
-    b.box(9.3,0,19.1,2.4,.42,.8,bl);b.box(9.3,.42,18.8,2.4,.42,.22,bl);b.box(9.3,0,20.4,1.2,.34,.6,wood);block(9.3,19,2.4,1);block(9.3,20.4,1.2,.6);
-    b.box(5.5,.02,20.9,1.8,.03,.9,nv);
-    const pl=[[.45,5.5],[4.75,1.9],[10.6,.5],[10.6,18],[.4,21.4],[7.4,21.4]].concat(fit>0?[[5.8,.5],[4.1,18.7],[10.6,21.4]]:[],fit>1?[[5.45,7.2],[4,21.4]]:[]);pl.forEach(([x,z],i)=>{b.cyl(x,0,z,.2,.15,.34,wh,10);b.ball(x,.7,z,.3,'#3E8E6B');b.ball(x+.12,.95,z+.05,.2,'#56A884');block(x,z,.3,.3)});
+    const dz=D-22,rx=W-1.7;    b.box(1.6,0,dz+18.75,2.8,.9,.6,wh);b.box(1.6,.9,dz+18.75,2.9,.06,.7,nv);b.box(.8,.96,dz+18.75,.4,.5,.36,nv);b.cyl(1.5,.96,dz+18.75,.06,.05,.12,bl);b.cyl(1.75,.96,dz+18.8,.06,.05,.12,wh);b.box(2.6,0,dz+18.75,.5,1.6,.55,'#7FB0F7');block(1.6,dz+18.75,2.9,.7);
+    b.cyl(2.2,0,dz+20.4,.06,.2,.7,nv);b.cyl(2.2,.7,dz+20.4,.55,.55,.05,wh,20);block(2.2,dz+20.4,.9,.9);
+    b.box(rx,0,dz+19.1,2.4,.42,.8,bl);b.box(rx,.42,dz+18.8,2.4,.42,.22,bl);b.box(rx,0,dz+20.4,1.2,.34,.6,wood);block(rx,dz+19,2.4,1);block(rx,dz+20.4,1.2,.6);
+    b.box(W/2,.02,dz+20.9,1.8,.03,.9,nv);
+    const pl=[[.45,5.5],[4.75,1.9],[10.6,.5],[W-.4,dz+18],[.4,dz+21.4],[W-3.6,dz+21.4]].concat(fit>0?[[5.8,.5],[4.1,dz+18.7],[W-.4,dz+21.4]]:[],fit>1?[[W-.4,6.6],[4,dz+21.4]]:[]);pl.forEach(([x,z],i)=>{b.cyl(x,0,z,.2,.15,.34,wh,10);b.ball(x,.7,z,.3,'#3E8E6B');b.ball(x+.12,.95,z+.05,.2,'#56A884');block(x,z,.3,.3)});
     stat.add(b.mesh());
     const gl=mat('#9CC7FF',.2),g=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),gl);m.position.set(x,y,z);stat.add(m)};g(1.8,.95,6,3.6,1.2,.04);g(8.95,.95,6,4.1,1.2,.04);g(5.2,.95,3,.04,1.2,6);g(W/2,1.55,-.1,W,1.5,.04);
   }
   function chair(b,x,z,a,c){b.box(x,.36,z,.5,.08,.5,c);b.cyl(x,0,z,.05,.2,.36,'#0A2E6E',8);const dx=-Math.sin(a)*.24,dz=-Math.cos(a)*.24;b.box(x+dx,.44,z+dz,Math.abs(Math.cos(a))>.5?.5:.08,.5,Math.abs(Math.cos(a))>.5?.08:.5,c)}
-  const desks=d=>{const P=POD[d];return [-1.6,-.05,1.5].map(o=>({x:P.cx+o,z:P.z}))};
+  const deskAt=(d,j)=>{const P=POD[d];if(!j)return {x:P.cx,z:P.z};const k=j-1;return {x:P.cx+(k%PR-(PR-1)/2)*1.55,z:P.z+(1+Math.floor(k/PR))*PZ}},desks=d=>[deskAt(d,0)];
   function outside(){
-    const b=Batch();b.box(W/2,-7.2,14,120,.3,34,'#B9CBE4');[[-9,2,5],[-14,6,8],[20,4,6],[25,8,9],[-10,14,4],[21,15,5],[-16,20,7],[27,22,6]].forEach(([x,z,h],i)=>{b.box(x,-7,z,4.5,h,4.5,i%2?'#DCE7F6':'#A9C0DF');for(let k=1;k<h;k+=1.4)b.box(x,-7+k,z+2.28,3.6,.6,.05,i%2?'#7FA6DA':'#E9F1FC')});
+    const b=Batch();b.box(W/2,-7.2,37,140,.3,80,'#B9CBE4');[[-9,2,5],[-14,6,8],[20,4,6],[25,8,9],[-10,14,4],[21,15,5],[-16,20,7],[27,22,6]].forEach(([x,z,h],i)=>{b.box(x,-7,z,4.5,h,4.5,i%2?'#DCE7F6':'#A9C0DF');for(let k=1;k<h;k+=1.4)b.box(x,-7+k,z+2.28,3.6,.6,.05,i%2?'#7FA6DA':'#E9F1FC')});
     for(let i=0;i<9;i++)for(let j=0;j<3;j++)b.box(-18+i*5,-7,-4.4+j*.0,4,.9*(1+(i*7+j)%3),1.6,['#1556C9','#FFFFFF','#5E9BFF','#0A2E6E'][(i+j)%4]);
     [-8,1,16].forEach(x=>{b.box(x-1,-7,-7,.3,5,.3,'#0F44A3');b.box(x+1,-7,-7,.3,5,.3,'#0F44A3');b.box(x,-2,-10,2.3,.4,9,'#0F44A3')});S.add(b.mesh());
     const sea=new THREE.Mesh(new THREE.PlaneGeometry(200,90),mat('#3C7FDB'));sea.rotation.x=-Math.PI/2;sea.position.set(5,-7.3,-51);S.add(sea);
     for(let i=0;i<4;i++){const s=Batch();s.box(0,0,0,11,1.4,2.4,i%2?'#0A2E6E':'#B8322A');s.box(0,1.3,0,11.2,.15,2.5,'#fff');s.box(-4.2,1.4,0,1.5,2.4,2,'#fff');s.box(-4.2,3.8,0,.6,.7,.6,'#1556C9');for(let k=0;k<6;k++)for(let r=0;r<(k%3)+1;r++)s.box(-2.4+k*1.25,1.4+r*.7,0,1.15,.65,2,['#fff','#5E9BFF','#1556C9','#CFE1FA'][(k+r+i)%4]);const m=s.mesh();m.position.set(-25+i*17,-7.2,-14.5-i*5);m.userData.v=(i%2?-1:1)*(.35+i*.1);if(i%2)m.rotation.y=Math.PI;S.add(m);ships.push(m)}
   }
   /* ---------- people ---------- */
-  const G={};const geo=()=>{G.leg=new THREE.BoxGeometry(.15,.42,.17);G.leg.translate(0,-.21,0);G.arm=new THREE.BoxGeometry(.11,.4,.13);G.arm.translate(0,-.18,0);G.body=new THREE.CylinderGeometry(.19,.24,.5,12);G.head=new THREE.SphereGeometry(.2,16,12);G.hair=new THREE.SphereGeometry(.215,16,10,0,Math.PI*2,0,Math.PI*.52);G.long=new THREE.SphereGeometry(.225,14,10);G.scarf=new THREE.SphereGeometry(.245,16,12);G.eye=new THREE.SphereGeometry(.024,6,6);G.tie=new THREE.BoxGeometry(.06,.26,.02);G.hit=new THREE.CylinderGeometry(.42,.42,1.7,6);G.box=new THREE.BoxGeometry(.42,.28,.32);G.ring=new THREE.RingGeometry(.36,.46,28);G.ring.rotateX(-Math.PI/2)};
+  const G={};const geo=()=>{G.leg=new THREE.BoxGeometry(.15,.42,.17);G.leg.translate(0,-.21,0);G.arm=new THREE.BoxGeometry(.11,.4,.13);G.arm.translate(0,-.18,0);G.body=new THREE.CylinderGeometry(.19,.24,.5,12);G.head=new THREE.SphereGeometry(.2,16,12);G.hair=new THREE.SphereGeometry(.215,16,10,0,Math.PI*2,0,Math.PI*.52);G.long=new THREE.SphereGeometry(.225,14,10);G.scarf=new THREE.SphereGeometry(.245,16,12);G.eye=new THREE.SphereGeometry(.024,6,6);G.tie=new THREE.BoxGeometry(.06,.26,.02);G.sit=new THREE.BoxGeometry(.34,.16,.44);G.sit.translate(0,0,.18);G.hit=new THREE.CylinderGeometry(.42,.42,1.7,6);G.box=new THREE.BoxGeometry(.42,.28,.32);G.ring=new THREE.RingGeometry(.36,.46,28);G.ring.rotateX(-Math.PI/2)};
   const FEM=/binti|Mei Ling|Kavitha|Grace|Rina|Priya|Siti|Nurul|Aisha|Aishah|Aisyah|Farah|Hidayah|Nadia|Huda/;
   const SK=['#F1C9A5','#E2B088','#C98F65','#A8714B'],HR=['#1B1B22','#2B2019','#3A2A20','#151A2B'],TOP=['#FFFFFF','#CFE1FA','#5E9BFF','#1556C9','#9FB9DC','#E8EEF7'];
   function person(o){
@@ -3420,21 +3543,31 @@ const OFF=(()=>{
     if((o.head||o.boss)&&!fem)m(G.tie,o.boss?'#5E9BFF':'#0A2E6E',0,.33,.215,up);
     const hit=new THREE.Mesh(G.hit,new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.8;g.add(hit);
     const p={...o,g,up,L,R:Rr,aL,aR,hd,hit,x:0,z:0,a:0,ta:0,path:null,sit:false,t:h%100,home:o.home};hit.userData.p=p;g.scale.setScalar(1.14);S.add(g);people.push(p);return p}
+  const LG={};let vcm;
+  function liteGeo(fem,sc,h,top){const k=[fem,sc,h%4,(h>>3)%4,top].join();if(LG[k])return LG[k];const P=[],N=[],Cc=[],c=new THREE.Color(),q=(g,col,x,y,z,o={})=>{g=g.clone();if(o.s)g.scale(...o.s);if(o.rx)g.rotateX(o.rx);g.translate(x,y,z);g=g.index?g.toNonIndexed():g;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);c.set(col);for(let i=0;i<g.attributes.position.count;i++)Cc.push(c.r,c.g,c.b)},ball=(r,t)=>new THREE.SphereGeometry(r,10,8,0,Math.PI*2,0,t||Math.PI),hc=HR[(h>>3)%4];
+    q(new THREE.CylinderGeometry(.19,.24,.5,9),top,0,.27,0);q(G.arm,top,-.26,.46,0,{rx:-.95});q(G.arm,top,.26,.46,0,{rx:-.95});q(ball(.2),SK[h%4],0,.7,0);q(new THREE.BoxGeometry(.04,.05,.02),'#10182B',-.07,.72,.19);q(new THREE.BoxGeometry(.04,.05,.02),'#10182B',.07,.72,.19);
+    if(sc)q(ball(.245),['#1556C9','#7FB0F7','#E8EEF7','#0F44A3'][(h>>3)%4],0,.7,-.085,{s:[1,1.1,1]});else{q(ball(.215,Math.PI*.52),hc,0,.72,-.025,{rx:-.42});if(fem)q(ball(.225),hc,0,.62,-.075,{s:[1,1.15,.8]})}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));return LG[k]=g}
+  function lite(o){const h=hash(o.name),fem=FEM.test(o.name),sc=fem&&/binti|Siti|Nurul|Aisyah|Hidayah/.test(o.name)&&h%4>0,g=new THREE.Group(),pm=mat(h%3?'#24324C':'#3B4F73'),up=new THREE.Mesh(liteGeo(fem,sc,h,o.hd?'#1556C9':['#FFFFFF','#CFE1FA','#9FB9DC','#E8EEF7'][h%4]),vcm||(vcm=new THREE.MeshLambertMaterial({vertexColors:true}))),L=new THREE.Mesh(G.leg,pm),Rr=new THREE.Mesh(G.leg,pm),S2=new THREE.Mesh(G.sit,pm);
+    up.position.y=.42;L.position.set(-.1,.43,0);Rr.position.set(.1,.43,0);S2.position.y=.46;up.castShadow=true;g.add(up,L,Rr,S2);const hit=new THREE.Mesh(G.hit,new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.8;g.add(hit);const nul=()=>new THREE.Object3D(),p={...o,g,up,L,R:Rr,legs:S2,aL:nul(),aR:nul(),hd2:1,hd:nul(),hit,x:0,z:0,a:0,ta:0,path:null,sit:false,t:h%100};p.sen=o.hd;hit.userData.p=p;g.scale.setScalar(1.1);S.add(g);people.push(p);return p}
   const place=(p,x,z,a,s)=>{p.x=x;p.z=z;p.a=p.ta=a;p.sit=s;p.path=null};
   const goHome=p=>ok&&p.home&&walk(p,p.home[0],p.home[1],()=>{p.ta=p.home[2];p.sit=true;p.busy=false});
   function cell(x,z){let i=clamp(Math.floor(x/CS),0,GW-1),j=clamp(Math.floor(z/CS),0,GD-1);if(!grid[j*GW+i])return j*GW+i;let b=-1,bd=1e9;for(let r=1;r<5&&b<0;r++)for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){const u=i+a,v=j+c;if(u<0||v<0||u>=GW||v>=GD||grid[v*GW+u])continue;const d=a*a+c*c;if(d<bd){bd=d;b=v*GW+u}}return b<0?j*GW+i:b}
   function route(x0,z0,x1,z1){const s=cell(x0,z0),e=cell(x1,z1),from=new Int32Array(GW*GD).fill(-1),q=[s];from[s]=s;for(let k=0;k<q.length;k++){const c=q[k];if(c===e)break;const i=c%GW,j=(c-i)/GW;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const u=i+a,v=j+b,n=v*GW+u;if(u<0||v<0||u>=GW||v>=GD||grid[n]||from[n]>=0||(a&&b&&(grid[j*GW+u]||grid[v*GW+i])))continue;from[n]=c;q.push(n)}}
     if(from[e]<0)return [[x1,z1]];const out=[[x1,z1]];for(let c=e;c!==s;c=from[c])out.unshift([(c%GW+.5)*CS,(Math.floor(c/GW)+.5)*CS]);return out}
   function walk(p,x,z,cb,fast){p.sit=false;p.fast=fast;if(!ok||reduce()||slow>40){p.x=x;p.z=z;p.path=null;cb&&setTimeout(cb,0);return}p.path=route(p.x,p.z,x,z);p.cb=cb}
-  const deskOf=(d,i)=>{const k=desks(d)[i];return [k.x,k.z-.72,0]};
+  const deskOf=(d,i)=>{const k=deskAt(d,i);return [k.x,k.z-.72,0]};
   const byDept=d=>ok?people.find(p=>p.head&&p.d===d&&!p.out):st&&st.heads[d]?{name:st.heads[d].name,head:1,d,id:st.heads[d].id,role:DEPTS[d].t,x:0,z:0}:undefined,asst=()=>people.find(p=>p.asst);
-  const SN=['Aisyah binti Rahman','Lim Jun Hao','Kavitha Nair','Hafiz bin Osman','Tan Mei Ling','Rizal bin Salleh','Grace Anak Jimbun','Suresh Pillai','Farah binti Ismail','Ong Kah Wai','Syafiq bin Hassan','Wong Zhi Hao'];
+  const roleTxt=p=>p.head?p.role+' for '+DNAME[p.d]:p.role;
   function sync(){
-    if(!st||!ok)return;const k=(st.hq?st.hq.k+st.hq.fit:'')+st.company,fresh_=k!==key;if(fresh_){const co=key.slice(-st.company.length)!==st.company||!people.length;key=k;build();if(co){people.forEach(p=>S.remove(p.g));people=[];me=null}else people.forEach(p=>{if(!p.path&&!meeting&&!p.busy&&p.home)place(p,p.home[0],p.home[1],p.home[2],true)})}
+    if(!st||!ok)return;teamSync();if(!meeting){const lk=layout()+DPT.map(d=>headsOf(d).length+'/'+teamOf(d).length).join(),k=(st.hq?st.hq.k+st.hq.fit:'')+lk;const co=st.company!==lkey||!people.length;if(k!==key||co){key=k;lkey=st.company;build();if(co){people.forEach(p=>S.remove(p.g));people=[];me=null}else people.slice().forEach(p=>{if(p.out){S.remove(p.g);people=people.filter(x=>x!==p);return}p.re=1});if(!cur){size()}}}
     const first=!me;if(!me){me=person({name:'You',boss:1,fem:false,home:[CEO.x,CEO.z,Math.PI/2]});place(me,CEO.x,CEO.z,Math.PI/2,true);const n=person({name:'Nadia binti Yusof',asst:1,role:'Your assistant',home:[1.2,6.63,0]});place(n,1.2,6.63,0,true)}
-    DPT.forEach(d=>{const h=st.heads[d];let p=byDept(d);if(p&&(!h||h.id!==p.id)){leave(p);p=null}if(h&&!p){p=person({name:h.name,head:1,d,id:h.id,role:DEPTS[d].t,home:deskOf(d,0)});if(first)place(p,...p.home,true);else{place(p,DOOR.x,DOOR.z,Math.PI,false);p.busy=true;goHome(p)}}
-      const n=Math.min(2,st.staff[d]),l=people.filter(x=>x.staff&&x.d===d&&!x.out);for(let i=l.length;i<n;i++){const q=person({name:SN[(DPT.indexOf(d)*2+i)%12],staff:1,d,role:DNAME[d]+' team',home:deskOf(d,l.concat(people.filter(x=>x.staff&&x.d===d&&!x.out&&!l.includes(x))).some(x=>x.home[0]===deskOf(d,1)[0])?2:1)});if(first)place(q,...q.home,true);else{place(q,DOOR.x,DOOR.z,Math.PI,false);goHome(q)}}for(let i=n;i<l.length;i++)leave(l[i])});
-    marks()}
+    const sit=(p,h)=>{const mv=!p.home||p.home[0]!==h[0]||p.home[1]!==h[1];p.home=h;if(first||p.re&&!p.fresh&&!p.busy)place(p,...h,true);else if(mv&&!p.busy)goHome(p);p.re=0};
+    let nw=0;DPT.forEach(d=>{const h=st.heads[d];let p=byDept(d);if(p&&(!h||h.id!==p.id)){leave(p);p=null}if(h&&!p){p=person({name:h.name,head:1,d,id:h.id,role:DEPTS[d].t});p.home=deskOf(d,0);if(first)place(p,...p.home,true);else{place(p,DOOR.x,DOOR.z,Math.PI,false);p.busy=true;goHome(p)}}else if(p)sit(p,deskOf(d,0));
+      const T=teamOf(d);people.filter(x=>x.staff&&x.d===d&&!x.out&&!T.some(y=>y.id===x.id)).forEach(x=>leave(x));
+      T.forEach((t,i)=>{let q=people.find(x=>x.staff&&x.id===t.id&&!x.out);if(q&&!!q.sen!==!!t.hd){const n=lite({name:t.n,staff:1,d,id:t.id,hd:t.hd});Object.assign(n,{x:q.x,z:q.z,a:q.a,ta:q.ta,sit:q.sit,home:q.home,busy:q.busy});if(q.path&&!q.busy)goHome(n);S.remove(q.g);people=people.filter(x=>x!==q);q=n}
+        if(!q){q=lite({name:t.n,staff:1,d,id:t.id,hd:t.hd});q.home=deskOf(d,i+1);if(first||++nw>8)place(q,...q.home,true);else{place(q,DOOR.x+R0(-.5,.5),DOOR.z+R0(-.6,.3),Math.PI,false);q.busy=true;goHome(q);q.fast=1}}else sit(q,deskOf(d,i+1));q.role=roleOf(d,t);q.short=shortRole(d,t)})});
+    if(!meeting)people.forEach(p=>{if(p.re&&(p.boss||p.asst)){if(!p.busy)place(p,...p.home,true);p.re=0}});marks()}
   function leave(p){p.out=true;p.busy=true;const b=new THREE.Mesh(G.box,mat('#B98C5E'));b.position.set(0,.3,.34);p.up.add(b);p.carry=true;walk(p,DOOR.x,DOOR.z,()=>{S.remove(p.g);people=people.filter(x=>x!==p)})}
   function marks(){if(!lab)return;const want=DPT.map(d=>({d,p:byDept(d)}));lab.innerHTML=want.map(({d,p})=>{const s=p?kScore(d):null,c=!p?'v':s==null?'':s>=passMark()?'g':'b';return `<button type="button" class="ol ${c}" data-a="otap" data-v="${d}">${DNAME[d]}${p?s==null?'':' <b>'+s+'</b>':' <b>Hire</b>'}${p&&p.alert?'<i>!</i>':''}</button>`}).join('')}
   /* ---------- loop ---------- */
@@ -3442,25 +3575,27 @@ const OFF=(()=>{
     if(!run)return;requestAnimationFrame(step);const dt=Math.min(.05,(t-last)/1000||.016);if(t-last>45)slow++;else if(slow>0)slow-=.2;last=t;T0+=dt;
     people.forEach(p=>{let mv=false;if(p.path){const [x,z]=p.path[0],dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),v=(p.fast?4.2:2.5)*dt;if(d<=v){p.x=x;p.z=z;p.path.shift();if(!p.path.length){p.path=null;const c=p.cb;p.cb=null;c&&c()}}else{p.x+=dx/d*v;p.z+=dz/d*v;p.ta=Math.atan2(dx,dz);mv=true}}
       let da=((p.ta-p.a+Math.PI*3)%(Math.PI*2))-Math.PI;p.a+=da*Math.min(1,dt*10);p.t+=dt;const s=mv?Math.sin(p.t*(p.fast?14:10)):0,k=p.sit?1:0;p.k=(p.k??k)+(k-(p.k??k))*Math.min(1,dt*9);const q=p.k;
-      p.g.position.set(p.x,mv?Math.abs(s)*.03:0,p.z);p.g.rotation.y=p.a;p.up.position.y=.42+q*.02;p.L.position.y=p.R.position.y=.43+q*.05;p.L.rotation.x=s*.7-q*1.45;p.R.rotation.x=-s*.7-q*1.45;const ty=p.sit&&!p.talk&&!meeting&&!p.boss?Math.sin(p.t*9+p.home[0])*.08:0;
+      p.g.position.set(p.x,mv?Math.abs(s)*.03:0,p.z);p.g.rotation.y=p.a;p.up.position.y=.42+q*.02;p.L.position.y=p.R.position.y=.43+q*.05;if(p.legs){const z=q>.5;p.legs.visible=z;p.L.visible=p.R.visible=!z}p.L.rotation.x=s*.7-q*1.45;p.R.rotation.x=-s*.7-q*1.45;const ty=p.sit&&!p.talk&&!meeting&&!p.boss?Math.sin(p.t*9+p.home[0])*.08:0;
       p.aL.rotation.x=p.carry?-1.2:-s*.6-q*(p.boss?.7:1.05)+ty-(p.talk?.5+Math.sin(p.t*5)*.35:0);p.aR.rotation.x=p.carry?-1.2:s*.6-q*(p.boss?.7:1.05)-ty;p.hd.rotation.x=p.talk?Math.sin(p.t*6)*.06:p.sit&&!meeting&&!p.boss?.04:-.08;p.hd.rotation.y=p.sit&&!p.talk?Math.sin(p.t*.5+p.home[0])*.22:0});
     ships.forEach(s=>{s.position.x+=s.userData.v*dt;if(s.position.x>48)s.position.x=-42;if(s.position.x<-42)s.position.x=48});
-    if(!cur&&!meeting&&(idleT-=dt)<0){idleT=R0(3,7);const l=people.filter(p=>(p.staff||p.head||p.asst)&&p.sit&&!p.busy&&!p.path);if(l.length&&people.filter(p=>p.path).length<3){const p=l[Math.floor(Math.random()*l.length)],o=people.filter(x=>x.sit&&x!==p&&!x.boss),f=o.length&&Math.random()<.45?o[Math.floor(Math.random()*o.length)]:null,to=f?[f.x+.1,f.z+1.55]:Math.random()<.6?[1.2+Math.random()*1.6,19.6]:[9.3,19.9];walk(p,to[0],to[1],()=>{p.ta=f?Math.PI:Math.PI;setTimeout(()=>{if(!p.busy&&!p.path&&!meeting)goHome(p)},2500+Math.random()*2500)})}}
+    if(!cur&&!meeting&&(idleT-=dt)<0){idleT=R0(3,7);const l=people.filter(p=>(p.staff||p.head||p.asst)&&p.sit&&!p.busy&&!p.path);if(l.length&&people.filter(p=>p.path).length<3+people.length/15){const p=l[Math.floor(Math.random()*l.length)],o=people.filter(x=>x.sit&&x!==p&&!x.boss),f=o.length&&Math.random()<.45?o[Math.floor(Math.random()*o.length)]:null,to=f?[f.x+.1,f.z+1.55]:Math.random()<.6?[1.2+Math.random()*1.6,D-2.4]:[W-1.7,D-2.1];walk(p,to[0],to[1],()=>{p.ta=f?Math.PI:Math.PI;setTimeout(()=>{if(!p.busy&&!p.path&&!meeting)goHome(p)},2500+Math.random()*2500)})}}
     ['x','z','d','p','yaw'].forEach(k=>cam[k]+=(cam['t'+k]-cam[k])*Math.min(1,dt*4.5));const pt=cam.p,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);C.position.set(cam.x+sy*Math.cos(pt)*cam.d,Math.sin(pt)*cam.d,cam.z+cy*Math.cos(pt)*cam.d);C.lookAt(cam.x,.3,cam.z);R.render(S,C);labels()}
   const R0=(a,b)=>a+Math.random()*(b-a),v3=()=>labels.v||(labels.v=new THREE.Vector3());
-  function labels(){const b=lab.children,w=box.clientWidth,h=box.clientHeight;DPT.forEach((d,i)=>{const e=b[i];if(!e)return;const p=byDept(d),k=desks(d)[0],v=v3().set(p?p.x:k.x,p?1.75:1.3,p?p.z:k.z).project(C),x=(v.x+1)/2*w,y=(1-v.y)/2*h,on=!meeting&&!(cur&&cur.p===p)&&x>-20&&x<w+20&&y>70&&y<h-90;e.style.display=on?'':'none';if(on)e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`})}
-  function size(){if(!ok)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();const t=Math.tan(C.fov*Math.PI/360);base=clamp(Math.max(12.4/(2*t*C.aspect),19/(2*t)),22,60);if(!cur&&!meeting)home_()}
-  function home_(){cam.tx=5.5;cam.tz=10.6;cam.td=base;cam.tp=.92;cam.tyaw=0}
+  function labels(){const b=lab.children,w=box.clientWidth,h=box.clientHeight;DPT.forEach((d,i)=>{const e=b[i];if(!e)return;const p=byDept(d),k=desks(d)[0],v=v3().set(p?p.x:k.x,p?1.75:1.3,p?p.z:k.z).project(C),x=(v.x+1)/2*w,y=(1-v.y)/2*h,on=!meeting&&!(cur&&cur.p===p)&&x>-20&&x<w+20&&y>70&&y<h-90;e.style.display=on?'':'none';if(on)e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`});roles(w,h)}
+  /* zoom in and everyone shows what they do */
+  function roles(w,h){if(!rl){rl=document.createElement('div');rl.id='w3rl';box.appendChild(rl)}const on=cam.d<21&&!meeting;rl.style.display=on?'':'none';if(!on)return;const l=[];for(const p of people){if(!p.short||p.out||Math.abs(p.x-cam.x)>7||Math.abs(p.z-cam.z)>8)continue;const v=v3().set(p.x,1.72,p.z).project(C),x=(v.x+1)/2*w,y=(1-v.y)/2*h;if(x>10&&x<w-10&&y>64&&y<h-60)l.push([p,x,y])}l.length=Math.min(l.length,30);while(rl.children.length<l.length)rl.appendChild(document.createElement('span'));[...rl.children].forEach((e,i)=>{const o=l[i];if(!o){e.style.display='none';return}e.style.display='';if(e.textContent!==o[0].short){e.textContent=o[0].short}e.className=o[0].sen?'h':'';e.style.transform=`translate(${o[1].toFixed(1)}px,${o[2].toFixed(1)}px) translate(-50%,-100%)`})}
+  function size(){if(!ok)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();const t=Math.tan(C.fov*Math.PI/360);base=clamp(Math.max((W+1.4)/(2*t*C.aspect),19/(2*t)),22,84);if(!cur&&!meeting)home_()}
+  function home_(){cam.tx=W/2;cam.tz=Math.min(D/2,2*Math.tan(C?C.fov*Math.PI/360:.28)*base/.8*.44);cam.td=base;cam.tp=.92;cam.tyaw=0}
   const focus=(x,z,d)=>{const t=C&&C.aspect<1;cam.tx=x+(t?0:d*.12);cam.tz=z+(t?d*.21:d*.03);cam.td=d*(t?1.12:1);cam.tp=.68};
   function init(){
     box=document.getElementById('w3');lab=document.getElementById('w3lab');if(ok||typeof THREE==='undefined')return ok;
-    try{const cv=document.getElementById('w3c');R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;S=new THREE.Scene();S.background=new THREE.Color('#A9CBF5');S.fog=new THREE.Fog('#A9CBF5',70,130);C=new THREE.PerspectiveCamera(32,1,1,240);
-      S.add(new THREE.HemisphereLight('#FFFFFF','#A9BBD6',.66));const u=new THREE.DirectionalLight('#FFF1DC',.42);u.position.set(-9,24,20);u.target.position.set(5.5,0,10);u.castShadow=true;u.shadow.mapSize.set(1024,1024);Object.assign(u.shadow.camera,{left:-15,right:15,top:16,bottom:-16,near:4,far:60});u.shadow.bias=-.002;S.add(u,u.target);
+    try{const cv=document.getElementById('w3c');R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;S=new THREE.Scene();S.background=new THREE.Color('#A9CBF5');S.fog=new THREE.Fog('#A9CBF5',95,170);C=new THREE.PerspectiveCamera(32,1,1,240);
+      S.add(new THREE.HemisphereLight('#FFFFFF','#A9BBD6',.66));const u=new THREE.DirectionalLight('#FFF1DC',.42);u.position.set(-6,30,30);u.target.position.set(8,0,18);u.castShadow=true;u.shadow.mapSize.set(1024,1024);Object.assign(u.shadow.camera,{left:-20,right:20,top:26,bottom:-26,near:2,far:90});u.shadow.bias=-.002;S.add(u,u.target);
       geo();outside();ok=true;pointer(cv);new ResizeObserver(size).observe(box)}catch(e){ok=false}
     return ok}
   function pointer(cv){const P=new Map();let mv=0,pd=0;const ray=new THREE.Raycaster();
     cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)mv=0;if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
-    cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);mv+=Math.abs(dx)+Math.abs(dy);if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)cam.td=clamp(cam.td*pd/d,11,base*1.15);pd=d}else if(mv>8){const k=cam.d*.58/box.clientHeight;cam.tx=clamp(cam.tx-dx*k,-1,12);cam.tz=clamp(cam.tz-dy*k*1.2,0,22)}});
+    cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);mv+=Math.abs(dx)+Math.abs(dy);if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)cam.td=clamp(cam.td*pd/d,9,base*1.15);pd=d}else if(mv>8){const k=cam.d*.58/box.clientHeight;cam.tx=clamp(cam.tx-dx*k,-1,W+1);cam.tz=clamp(cam.tz-dy*k*1.2,0,D)}});
     const up=e=>{const h=P.has(e.pointerId);P.delete(e.pointerId);if(!h||mv>8||e.type==='pointercancel'||P.size)return;const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},C);const a=ray.intersectObjects(people.map(p=>p.hit))[0];if(a)return tap(a.object.userData.p);const o=ray.ray.origin,q=ray.ray.direction,t=-o.y/q.y,x=o.x+q.x*t,z=o.z+q.z*t;if(!cur&&!meeting&&me&&x>.2&&z>.2&&x<W-.2&&z<D-.2){if(x<2.6&&z>1.8&&z<4.2)goHome(me);else walk(me,x,z)}};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();cam.td=clamp(cam.td*(1+e.deltaY*.001),11,base*1.15)},{passive:false})}
   /* ---------- talking ---------- */
@@ -3475,12 +3610,20 @@ const OFF=(()=>{
   const SMALL=[['The coffee machine is broken again, boss.','I heard the Crewing team is organising a futsal night.','I can see one of our ships from the window today!','Thanks for coming over. Most bosses never do.'],['We are short of people in this team. It is getting hard.','I am tired, but I will manage.','My friend got a better offer at another company...','Can we get better chairs, please?']];
   function tap(p){if(cur&&cur.lock||meeting)return;if(typeof p==='string'){const q=byDept(p);if(!q)return hire(p);p=q}if(!p||p.out)return;if(p.boss){return talk({p,quiet:1,name:'You',role:'Founder and CEO',text:'Your company is worth '+fm(netWorth())+' and has '+fm(st.cash)+' in the bank.',ch:[{t:'Close next month',pri:1,f:()=>{hush();act('end')}},{t:'My life',s:'Salary, holidays and things you own',f:()=>{hush();act('tab','mehome')}}]})}
     if(p.path&&!p.busy)goHome(p);focus(p.x,p.z,15);if(p.head)return boss1(p);
-    if(p.asst){const n=needsYou();return talk({p,text:n.length?'Good '+(new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening')+', boss. '+n.slice(0,3).map(x=>x[0]).join(' '):'Everything is quiet, boss. You can close the month when you are ready.',ch:n.slice(0,3).map(x=>({t:'Show me: '+(TABLABEL[x[1]]||x[1]),f:()=>{hush();act('tab',x[1])}})).concat([{t:'Call everyone to a meeting',s:st.omeetM===st.m?'You already met this month':'All managers come to the meeting room',dis:st.omeetM===st.m,f:()=>{hush();meet()}},{t:'Thanks, that is all',f:hush}])})}
-    const lo=st.omorale<48||coverage(p.d)<.7;talk({p,text:SMALL[lo?1:0][Math.floor(Math.random()*4)],ch:[{t:'Buy the team lunch',s:did('l'+p.d)?'Done this month':'RM 2,000. Office morale goes up',dis:did('l'+p.d)||st.cash<2000,f:()=>{once('l'+p.d);spend('oben',2e3);st.oShock+=1;save();hud();talk({p,text:'Wah, thank you boss! Best boss ever.',tone:'up',ch:[{t:'Enjoy',pri:1,f:hush}]})}},{t:'Back to work',f:hush}]})}
+    if(p.asst){const n=needsYou();return talk({p,text:n.length?'Good '+(new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening')+', boss. '+n.slice(0,3).map(x=>x[0]).join(' '):'Everything is quiet, boss. You can close the month when you are ready.',ch:n.slice(0,3).map(x=>({t:'Show me: '+(TABLABEL[x[1]]||x[1]),f:()=>{hush();act('tab',x[1])}})).concat([{t:'Call people together',s:'Managers, one department or the whole office',f:()=>{hush();ask()}},{t:'Thanks, that is all',f:hush}])})}
+    const o=staffById(p.id);if(!o)return;const t=o.x,d=p.d,b=bossOf(d,t),segs=[...new Set(segShips().map(x=>segOf(x.cls)))],lo=st.omorale<48||coverage(d)<.7,ok1=(x,tn)=>talk({p,text:x,tone:tn||'',ch:[{t:'Good',pri:1,f:hush}]});
+    talk({p,title:jobOf(d,t),text:workOf(d,t)+(lo?' '+SMALL[1][hash(p.name+st.m)%4]:''),html:`<p class="tkn">${b?'Reports to '+esc(b.n)+', '+esc(roleOf(d,b)):'Reports to '+(st.heads[d]?esc(st.heads[d].name)+', '+esc(DEPTS[d].t):'nobody, the manager post is empty')}. Skill ${t.sk} of 5.</p>`,ch:[
+      ...(d!=='hr'&&segs.length?[{t:t.hd&&segs.length>1?'Change vessel type':'Put in charge of a vessel type',s:t.hd?'Handles '+segWord(t.seg)+' ships now':'Becomes a head',dis:t.hd&&segs.length<2,f:()=>talk({p,title:'Which ships should '+t.n.split(' ')[0]+' handle?',text:'One person is in charge of each vessel type. If someone else has it now, they swap.',ch:segs.filter(g=>!(t.hd&&t.seg===g)).map(g=>{const c=headsOf(d).find(x=>x.seg===g);return {t:SEG[g],s:c?'Now with '+c.n:'Nobody has it yet',f:()=>{giveSeg(t.id,g);save();sync();const q=people.find(x=>x.id===t.id&&!x.out);talk({p:q,text:'Okay boss. I will handle every '+segWord(g)+' ship from now on.',tone:'up',ch:[{t:'Thank you',pri:1,f:hush}]})}}}).concat([{t:'Never mind',f:hush}])})}]:[]),
+      {t:t.sk>=5?'Fully trained':'Send on a course',s:t.sk>=5?'Nothing more to learn':canTrain(t)?'RM 8,000. Skill goes up by one':'Went on a course recently',dis:!canTrain(t)||st.cash<8000,f:()=>{if(trainStaff(t.id)){save();hud();ok1('Thank you, boss! I will use what I learn.','up')}}},
+      {t:'Buy the team lunch',s:did('l'+d)?'Done this month':'RM 2,000. Office morale goes up',dis:did('l'+d)||st.cash<2000,f:()=>{once('l'+d);spend('oben',2e3);st.oShock+=1;save();hud();ok1('Wah, thank you boss! Best boss ever.','up')}},
+      {t:'Let them go',s:'Two months of pay, '+fm(oPay()*2),f:()=>talk({p,title:'Let '+p.name+' go?',text:'Office morale will drop, and their work goes to the others.',ch:[{t:'Yes, let them go',f:()=>{hush();sackStaff(t.id);save();sync();hud()}},{t:'No, keep them',pri:1,f:hush}]})},
+      {t:'Back to work',f:hush}]})}
   function boss1(p){const d=p.d;p.alert=false;marks();const s=kScore(d),fireT=kCause(d)?'Their KPI is below your line, so one month of pay':'Costs three months of pay and hurts morale';
     talk({p,title:s==null?'New in the job':'KPI score '+s+' of '+passMark()+' needed',text:report(d),ch:[
       {t:'Good work, keep it up',s:did('t'+d)?'You already talked this month':'Lifts their drive a little',dis:did('t'+d),f:()=>{once('t'+d);const g=s==null||s>=passMark();push(d,g?.03:-.01);if(g)st.oShock+=.5;save();talk({p,text:g?'Thank you, boss. The team will be happy to hear that.':'Oh. Thank you... I thought you would be angry about the numbers.',tone:g?'up':'',ch:[{t:'Carry on',pri:1,f:hush}]})}},
       {t:'I need more from you',s:did('t'+d)?'You already talked this month':'Pushes them. Too much hurts morale',dis:did('t'+d),f:()=>{once('t'+d);const g=s!=null&&s<passMark();push(d,g?.05:.01);st.oShock-=g?.4:1.2;save();talk({p,text:g?'Understood. Give me until the end of the quarter.':'We already meet every target, boss. But okay.',tone:g?'':'down',ch:[{t:'I am counting on you',pri:1,f:hush}]})}},
+      {t:'Show me your team',s:cntOf(teamOf(d).length,'person').replace('persons','people')+' and what each one does',f:()=>{hush();teamD=d;teamOpen=null;act('tab','team')}},
+      {t:'Walk to your team',s:'See everyone at their desk',f:()=>{hush();const P=POD[d];if(ok){cam.tx=P.cx;cam.tz=P.z+PZ*1.2;cam.td=C.aspect<1?19:16;cam.tp=.8}}},
       {t:'Show me the full KPI',s:'Trends, causes and targets',f:()=>{hush();act('kopen',d)}},
       {t:'You are fired',s:fireT,f:()=>talk({p,title:'Fire '+p.name+'?',text:'You will pay '+fm(sevOf(d))+' and the post stays empty until you hire someone.',ch:[{t:'Yes, fire '+p.name.split(' ')[0],f:()=>{hush();confirmKey='dis'+d;act('dismiss',d);showPool=null;sync();hud();setTimeout(()=>{if(!st.heads[d])hire(d)},1800)}},{t:'No, keep them',pri:1,f:hush}]})}]})}
   function hire(d){if(meeting||cur&&cur.lock)return;const k=desks(d)[0];focus(k.x+1,k.z,16);const l=headPool(d),n=asst();talk({p:n,name:'Nadia binti Yusof',role:'Your assistant',title:'We need a '+DEPTS[d].t,text:'I found these people. Hiring costs RM 30k. More stars means better work and a higher salary.',ch:l.map((c,i)=>({t:c.name+' · '+c.skill+' star'+(c.skill>1?'s':''),s:c.yrs+' years, '+fm(c.pay)+' a month. '+c.note,f:()=>{act('appoint',d+':'+i);sync();const p=byDept(d);talk({p:null,name:c.name,role:DEPTS[d].t,text:'Thank you, boss. I will start right away.',tone:'up',ch:[{t:'Welcome on board',pri:1,f:hush}]});hud()}})).concat([{t:'Later',f:hush}])})}
@@ -3498,15 +3641,40 @@ const OFF=(()=>{
     let dn=0;const go=()=>{if(dn)return;dn=1;p.path=null;p.x=VIS.x;p.z=VIS.z;p.ta=-Math.PI/2;p.sit=false;show()};skip=go;walk(p,VIS.x,VIS.z,go,1)}
   let skip=null;
   /* ---------- everyone in the meeting room ---------- */
+  function ask(){if(meeting||!st||st.over||cur&&cur.lock)return;if(cur)hush();const n=officeHeads()-1,dl=DPT.filter(d=>st.heads[d]||teamOf(d).length),k=st.omtM===st.m;
+    talk({p:asst(),quiet:1,name:'Nadia binti Yusof',role:'Your assistant',title:'Who should I call?',text:'Each kind of meeting can be held once a month.',ch:[
+      {t:'All managers',s:st.omeetM===st.m?'Done this month':'Expenses, KPI and decisions from every department',pri:st.omeetM!==st.m,dis:st.omeetM===st.m,f:()=>{hush();meet()}},
+      {t:'One department',s:'The manager and the whole team report to you',f:()=>talk({p:asst(),quiet:1,name:'Nadia binti Yusof',role:'Your assistant',title:'Which department?',text:'They will come to the meeting room.',ch:dl.map(d=>({t:DNAME[d],s:did('m'+d)?'Done this month':cntOf(1*!!st.heads[d]+teamOf(d).length,'person').replace('persons','people'),dis:did('m'+d),f:()=>{hush();meetD(d)}})).concat([{t:'Back',f:()=>{hush();ask()}}])})},
+      {t:'The whole office',s:k?'Done this month':n<1?'Nobody to call yet':'All '+n+' people gather in front of your room',dis:k||n<1,f:()=>{hush();hall()}},{t:'Not now',f:hush}]})}
+  /* bring people to their places, then start */
+  function gather(l,spots,mine,txt,go){let n=0,dn=0;const put=(p,s)=>{p.busy=true;p.path=null;p.x=s[0];p.z=s[1];p.ta=s[2];p.sit=!!s[3]},start=()=>{if(dn)return;dn=1;l.forEach((p,i)=>put(p,spots[i]));if(me)put(me,mine);go()},one=()=>{if(++n>l.length)start()};
+    T().hidden=false;T().innerHTML='<div class="tk knock"><p>'+txt+'</p><button type="button" data-a="oskip">Skip</button></div>';skip=start;cur={lock:1,p:null};if(!ok)return start();
+    l.forEach((p,i)=>{p.busy=true;walk(p,spots[i][0],spots[i][1],()=>{if(!dn)put(p,spots[i]);one()},1)});walk(me,mine[0],mine[1],()=>{if(!dn)put(me,mine);one()},1)}
+  const seatS=SEATS.map(s=>[...s,1]),HS=[...HEADSEAT,1];
   function meet(){
     if(meeting||!st||st.over||st.omeetM===st.m)return;if(cur)hush();const l=DPT.map(byDept).filter(Boolean);if(!l.length)return talk({p:asst(),text:'There are no managers to meet, boss. Hire someone first.',ch:[{t:'Okay',pri:1,f:hush}]});
-    meeting={l,i:-1};focus(8.2,3.2,ok?17.5:20);let n=0,dn=0;const seat=(p,s)=>{p.busy=true;p.path=null;p.x=s[0];p.z=s[1];p.ta=s[2];p.sit=true},start=()=>{if(dn)return;dn=1;l.forEach((p,i)=>seat(p,SEATS[i]));if(me)seat(me,HEADSEAT);next()},one=()=>{if(++n>l.length)start()};
-    T().hidden=false;T().innerHTML='<div class="tk knock"><p>Everyone is walking to the meeting room...</p><button type="button" data-a="oskip">Skip</button></div>';skip=start;cur={lock:1,p:null};
-    if(!ok)return start();l.forEach((p,i)=>walk(p,SEATS[i][0],SEATS[i][1],()=>{if(!dn)seat(p,SEATS[i]);one()},1));walk(me,HEADSEAT[0],HEADSEAT[1],()=>{if(!dn)seat(me,HEADSEAT);one()},1)}
+    meeting={l,i:-1};focus(8.2,3.2,ok?17.5:20);gather(l,seatS,HS,'Everyone is walking to the meeting room...',()=>{
+      const h=st.hist[st.hist.length-1];if(!h)return next();const o=DPT.map(d=>({d,b:deptBill(d)})).sort((a,b)=>b.b.tot-a.b.tot)[0];
+      talk({p:byDept('finance')||null,lock:1,x:false,name:byDept('finance')?undefined:'Company accounts',role:'Company report',title:(h.net>=0?'Profit of ':'Loss of ')+fm(Math.abs(h.net))+' in '+mlabel(h.m),text:'We spent '+fm(h.exp)+'. '+DNAME[o.d]+' spent the most, '+fm(o.b.tot)+'.',html:coTable(),ch:[{t:'Start the reports',pri:1,f:next}]})})}
+  /* one department: the manager first, then each head, then the staff */
+  function meetD(d){if(meeting||st.over||did('m'+d))return;const L=teamOf(d),m=byDept(d),ps=ok?L.map(t=>people.find(x=>x.id===t.id&&x.staff&&!x.out)).filter(Boolean):[],l=(m&&ok?[m]:[]).concat(ps);meeting={l,i:0,d};
+    const sp=l.map((_,i)=>i<7?seatS[i]:[5.8+(i-7)%9*.6,i<16?5.35:.75,i<16?Math.PI:0]);focus(8.2,3.2,18);gather(l,sp,HS,DNAME[d]+' is walking to the meeting room...',()=>{once('m'+d);
+      const rep=L.filter(x=>x.hd).concat(L.filter(x=>!x.hd)).slice(0,7),tot=rep.length+(m?1:0);let i=0;const say1=()=>{const t=rep[i++];if(!t)return fin();const q=ps.find(x=>x.id===t.id)||null;talk({p:q,lock:1,x:false,name:t.n,role:roleOf(d,t)+' · '+(i+(m?1:0))+' of '+tot,title:jobOf(d,t),text:workOf(d,t),ch:[{t:'Good. Next',pri:1,f:say1},{t:'I want better from you',s:'Pushes the team a little. Morale drops',f:()=>{push(d,.01);st.oShock-=.4;say1()}}]})};
+      const fin=()=>talk({p:null,lock:1,x:false,name:'You',role:'Last words to '+DNAME[d],title:'What do you tell the team?',text:L.length?'The whole team is looking at you.':'It is only the two of you. Maybe this team needs more people.',ch:[{t:'Good work, everyone',s:'Morale and drive go up a little',f:()=>{push(d,.02);st.oShock+=1;endD()}},{t:'Lunch is on me',s:'RM 2,000. Morale goes up more',dis:st.cash<2000,f:()=>{spend('oben',2e3);st.oShock+=2;endD()}},{t:'We must do better',s:'More drive, less morale',f:()=>{push(d,.04);st.oShock-=1;endD()}}]}),endD=()=>{fix();save();end()};
+      if(m){const s=kScore(d);talk({p:m,lock:1,x:false,name:m.name,role:m.role+' · 1 of '+tot,title:s==null?'No score yet':'KPI score '+s+(s>=passMark()?', on course':', needs '+passMark()),text:report(d),html:kpiTable(d)+expTable(d),ch:[{t:L.length?'Now the team':'Go on',pri:1,f:say1},...cutCh(d,say1)]})}else say1()})}
+  /* the whole office */
+  function hall(){if(meeting||st.over||st.omtM===st.m)return;const l=ok?people.filter(p=>!p.boss&&!p.out):[],n=officeHeads()-1;meeting={l,i:0};const per=Math.floor((W-3.4)/.75),sp=l.map((_,i)=>[2.9+(i%per)*.75+(Math.floor(i/per)%2)*.3,7.6+Math.floor(i/per)*.75,Math.PI]);if(ok){cam.tx=W/2+(W>11?.5:0);cam.tz=(6+HZ)/2+(C.aspect<1?W*.62:1);cam.td=clamp((W-2)/(2*Math.tan(C.fov*Math.PI/360)*Math.min(1,C.aspect))*(C.aspect<1?.92:1.02),20,70);cam.tp=.66}
+    gather(l,sp,[4.6,6.75,0],'Everyone is coming out to hear you...',()=>{st.omtM=st.m;const w=moraleParts().filter(x=>x[1]<0&&x[0]!=='Base').sort((a,b)=>a[1]-b[1]).slice(0,3),h=st.hist[st.hist.length-1],bo=n*500,fin=(t,tone,html)=>{fix();save();hud();talk({p:null,lock:1,x:false,name:'Everyone',role:n+' people',text:t,tone,html,ch:[{t:'Thank you. Back to work',pri:1,f:end}]})};
+      talk({p:null,lock:1,x:false,name:'You',role:'Speaking to all '+n+' people',title:'The whole office is listening',text:h?'Last month we made a '+(h.net>=0?'profit':'loss')+' of '+fm(Math.abs(h.net))+'. Office morale is '+Math.round(st.omorale)+' out of 100.':'This is our first month together.',html:h?coTable():'',ch:[
+        {t:'Thank everyone for their work',s:'Morale goes up',pri:1,f:()=>{st.oShock+=3;fin('Loud clapping. Somebody at the back shouts your name.','up')}},
+        {t:'RM 500 for each person',s:'Costs '+fm(bo)+'. Morale goes up a lot',dis:st.cash<bo,f:()=>{spend('obonus',bo);st.oShock+=7;fin('The whole floor cheers. Nobody will forget today.','up')}},
+        {t:'Ask what is bothering them',s:'You hear the real problems',f:()=>{st.oShock+=1.5;fin(w.length?'After a quiet moment, people start to speak up. This is what hurts morale the most:':'Nobody has a complaint. People are happy here.',w.length?'':'up',w.length?`<ul class="notes">${w.map(x=>`<li>${esc(x[0])}</li>`).join('')}</ul>`:'')}},
+        {t:'We must all work harder',s:'More drive in every department, less morale',f:()=>{DPT.forEach(d=>push(d,.03));st.oShock-=3;fin('Silence. Then everyone walks back a little faster than before.','')}}]})})}
+  const cutCh=(d,nx)=>deptBill(d)&&deptBill(d).tot?[{t:'Spend less',s:cutOn(d)?'Already saving until '+mlabel(st.cutx[d]):'5% off what they control for 3 months, but weaker work',dis:cutOn(d),f:()=>{(st.cutx||(st.cutx={}))[d]=st.m+3;addLog('You told '+DNAME[d]+' to spend less for three months.','','fin');save();nx()}}]:[];
   function next(){const M=meeting;if(!M)return;M.i++;const p=M.l[M.i];if(!p)return close();const d=p.d,items=(st.meet&&st.meet.m===st.m?st.meet.items:[]).filter(x=>x.d===d&&x.done==null);turn(p,items,0)}
   const cnt=()=>(meeting.i+1)+' of '+meeting.l.length;
   function turn(p,items,k){const d=p.d,s=kScore(d),it=items[k],nx=()=>k+1<items.length?turn(p,items,k+1):next();
-    if(!it)return talk({p,lock:1,x:false,role:p.role+' · '+cnt(),title:s==null?'No score yet':'KPI score '+s+(s>=passMark()?', on course':', needs '+passMark()),text:report(d),tone:'',ch:[{t:'Well done',s:'Lifts their drive',pri:s>=passMark(),f:()=>{push(d,s==null||s>=passMark()?.02:0);next()}},{t:'Fix it this month',s:'Pushes them harder',pri:s!=null&&s<passMark(),f:()=>{push(d,s!=null&&s<passMark()?.04:0);st.oShock-=.3;next()}}]});
+    if(!it)return talk({p,lock:1,x:false,role:p.role+' · '+cnt(),title:s==null?'No score yet':'KPI score '+s+(s>=passMark()?', on course':', needs '+passMark()),text:report(d),html:kpiTable(d)+expTable(d),tone:'',ch:[{t:'Well done',s:'Lifts their drive',pri:s>=passMark(),f:()=>{push(d,s==null||s>=passMark()?.02:0);next()}},{t:'Fix it this month',s:'Pushes them harder',pri:s!=null&&s<passMark(),f:()=>{push(d,s!=null&&s<passMark()?.04:0);st.oShock-=.3;next()}},...cutCh(d,next)]});
     const A=AG[it.k],o=A.opts(it.p),tk=A.talk(it.p).filter(x=>x[0]===d).map(x=>x[1].replace(/<[^>]+>/g,'')).join(' ');
     talk({p,lock:1,x:false,role:p.role+' · '+cnt(),title:A.title(it.p),text:tk||'I need your decision on this.',ch:o.map((c,i)=>({t:c[0],s:c[1]+(it.rec===i?' I suggest this one.':''),pri:it.rec===i,f:()=>{meetDo(it,i);save();hud();talk({p,lock:1,x:false,role:p.role+' · '+cnt(),title:A.title(it.p),text:it.res||'Done.',tone:it.tone==='bad'?'down':it.tone==='good'?'up':'',ch:[{t:'Next',pri:1,f:nx}]})}})).concat([{t:'Not now',s:'Hold off for this month',f:()=>{meetSkip(it);nx()}}])})}
   function close(){const off=DPT.filter(d=>kScore(d)!=null&&kScore(d)<passMark()).length,fin=(t,tone)=>{st.omeetM=st.m;fix();save();talk({p:null,lock:1,x:false,name:'The whole team',role:'Meeting over',text:t,tone,ch:[{t:'Back to work, everyone',pri:1,f:end}]})};
@@ -3515,15 +3683,15 @@ const OFF=(()=>{
   /* ---------- outside world ---------- */
   function hud(){const h=document.getElementById('hud');if(!h||!st)return;const need=needsYou().length,low=DK().filter(d=>st.heads[d]&&kScore(d)!=null&&kScore(d)<passMark()).length;const I=(p)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     h.innerHTML=`<div class="ht"><button type="button" class="hc" data-a="tab" data-v="overview"><b>${esc(st.company)}</b><span>${whenTxt()}</span></button><button type="button" class="hm" data-a="tab" data-v="finance"><span>Cash</span><b class="${st.cash<0?'neg':''}">${fm(st.cash)}</b></button></div>
-      <nav class="hd2" aria-label="Main"><button type="button" data-a="tab" data-v="kpi">${I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}KPI${low?`<i>${low}</i>`:''}</button><button type="button" data-a="tab" data-v="fleet">${I(GROUPS[1].i)}Fleet</button><button type="button" class="go" data-a="end" ${st.over||st.queue.length||meeting?'disabled':''}><b>Next</b>month</button><button type="button" data-a="omeet" ${st.omeetM===st.m||meeting||st.over?'disabled':''}>${I('<ellipse cx="12" cy="13" rx="6" ry="3"/><circle cx="5" cy="7" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="7" r="2"/><path d="M4 19h16"/>')}Meeting</button><button type="button" data-a="omenu">${I('<path d="M4 7h16M4 12h16M4 17h16"/>')}Menu${need?`<i>${need}</i>`:''}</button></nav>`}
+      <nav class="hd2" aria-label="Main"><button type="button" data-a="tab" data-v="kpi">${I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}KPI${low?`<i>${low}</i>`:''}</button><button type="button" data-a="tab" data-v="fleet">${I(GROUPS[1].i)}Fleet</button><button type="button" class="go" data-a="end" ${st.over||st.queue.length||meeting?'disabled':''}><b>Next</b>month</button><button type="button" data-a="omeet" ${meeting||st.over||st.queue.length?'disabled':''}>${I('<ellipse cx="12" cy="13" rx="6" ry="3"/><circle cx="5" cy="7" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="7" r="2"/><path d="M4 19h16"/>')}Meeting</button><button type="button" data-a="omenu">${I('<path d="M4 7h16M4 12h16M4 17h16"/>')}Menu${need?`<i>${need}</i>`:''}</button></nav>`}
   function show(on){const w=on||innerWidth>=1000;document.body.classList.toggle('inoffice',on);if(!init()){document.body.classList.add('no3d');if(st)flat()}sync();hud();if(!ok&&st)flat();if(ok&&w&&!run){run=true;last=performance.now();size();requestAnimationFrame(step)}else if(!w)run=false}
   function flat(){lab=document.getElementById('w3lab');marks()}
   function month(){DPT.forEach(d=>{const p=byDept(d);if(p)p.alert=false});const l=DPT.filter(d=>st.heads[d]&&kScore(d)!=null&&kScore(d)<passMark()).sort((a,b)=>kScore(a)-kScore(b));if(l[0]&&byDept(l[0]))byDept(l[0]).alert=true;const e=document.getElementById('mfade');if(e&&!reduce()){e.innerHTML='<b>'+mlabel(st.m)+'</b>';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}}
   function reset(){vq=null;skip=null;meeting=null;hush();people.forEach(p=>{if(p.busy&&!p.out){p.busy=false;goHome(p)}})}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)run=false;else if(st&&document.body.classList.contains('inoffice'))show(true)});
-  return {show,hud,sync,visit,month,reset,act(a,v){if(a==='otap'){tap(v);return true}if(a==='osay'){say(+v);return true}if(a==='oend'){hush();return true}if(a==='oskip'){skip&&skip();return true}if(a==='omeet'){meet();return true}return false},busy:()=>!!meeting||!!(cur&&cur.lock),stop(){run=false},get _(){return {people,cam,ok,meeting,cur,R,S,slow}}}
+  return {show,hud,sync,visit,month,reset,act(a,v){if(a==='otap'){tap(v);return true}if(a==='osay'){say(+v);return true}if(a==='oend'){hush();return true}if(a==='oskip'){skip&&skip();return true}if(a==='omeet'){ask();return true}return false},meet,hall,meetD,busy:()=>!!meeting||!!(cur&&cur.lock),stop(){run=false},get _(){return {lay:[W,D,HZ,PR,PZ],people,cam,ok,meeting,cur,R,S,C,slow}}}
 })();
-const MENU=[['Company',[['overview','Company summary'],['company','Divisions and settings'],['depts','Departments'],['hr','Shore staff'],['hq','Office rental']]],['Ships',[['fleet','Fleet'],['sp','Buy, sell and build ships'],['life','Ship condition and age'],['contracts','Cargo and charters'],['map','World map']]],['Crew',[['crewing','Crewing'],['crew','Crew list'],['payroll','Crew wages'],['safety','Safety']]],['Money',[['finance','Accounts'],['ipo','IPO and shares']]],['Me',[['mehome','My life'],['memoney','My salary and money'],['meleave','Holiday'],['methings','Things I own']]]];
+const MENU=[['Company',[['overview','Company summary'],['company','Divisions and settings'],['team','Who does what'],['depts','Departments'],['hr','Shore staff'],['hq','Office rental']]],['Ships',[['fleet','Fleet'],['sp','Buy, sell and build ships'],['life','Ship condition and age'],['contracts','Cargo and charters'],['map','World map']]],['Crew',[['crewing','Crewing'],['crew','Crew list'],['payroll','Crew wages'],['safety','Safety']]],['Money',[['finance','Accounts'],['ipo','IPO and shares']]],['Me',[['mehome','My life'],['memoney','My salary and money'],['meleave','Holiday'],['methings','Things I own']]]];
 function vMenu(){const f={};needsYou().forEach(x=>f[x[1]]=1);return MENU.map(([t,l])=>`<h2>${t}</h2><section class="card mlist">${l.map(([k,n])=>`<button type="button" data-a="tab" data-v="${k}"><span>${n}</span>${f[k]?'<b class="down">Look here</b>':''}</button>`).join('')}</section>`).join('')}
 let paneKey='';
 function render(){
@@ -3533,7 +3701,7 @@ function render(){
   if(tab==='office'){app.innerHTML='';paneKey='';OFF.show(true);renderModal();return}
   const vac=st.ships.reduce((a,s)=>a+RK.filter(r=>!s.crew[r]).length,0),flag={life:st.ships.filter(x=>lifeOf(x).left<=24).length,kpi:DK().filter(kCause).length,crewing:vac,depts:OPS.filter(d=>!st.heads[d]).length};
   const me=ME.includes(tab),G=me||tab==='menu'?null:groupOf(tab),tabs=me?MENAV.map(x=>[x[0],x[1]]):tab==='menu'?[]:G.tabs.filter(k=>k!=='meeting').map(k=>[k,TABLABEL[k]]);
-  const body=(tab==='company'?liveCard():'')+{menu:vMenu,hq:vHQ,mehome:vMeHome,memoney:vMeMoney,meleave:vMeLeave,methings:vMeThings,ipo:vIPO,kpi:vKPI,overview:vOverview,meeting:vMeeting,fleet:vFleet,life:vLife,map:vMap,contracts:vContracts,depts:vDepts,hr:vHR,crewing:vCrewing,crew:vCrew,safety:vSafety,payroll:vPayroll,sp:vSP,finance:vFinance,company:vCompany}[tab]();
+  const body=(tab==='company'?liveCard():'')+{menu:vMenu,hq:vHQ,mehome:vMeHome,memoney:vMeMoney,meleave:vMeLeave,methings:vMeThings,ipo:vIPO,kpi:vKPI,overview:vOverview,meeting:vMeeting,fleet:vFleet,life:vLife,map:vMap,contracts:vContracts,team:vTeam,depts:vDepts,hr:vHR,crewing:vCrewing,crew:vCrew,safety:vSafety,payroll:vPayroll,sp:vSP,finance:vFinance,company:vCompany}[tab]();
   const k=tab+kpiMode+kpiOpen+spMode,keep=k===paneKey?app.scrollTop:0,tx=app.querySelector('.tabs'),tl=tx?tx.scrollLeft:0;paneKey=k;
   app.innerHTML=`<header class="ph2"><div class="pht"><h1>${tab==='menu'?'Menu':me?'My life':G.l}</h1><span class="num">${fm(me?st.ceo.bank:st.cash)}</span><button type="button" data-a="tab" data-v="office">Back to office</button></div>${tabs.length>1?`<nav class="tabs" role="tablist">${tabs.map(([t,l])=>`<button type="button" class="tab" role="tab" data-a="tab" data-v="${t}" aria-selected="${tab===t}">${l}${flag[t]?' ('+flag[t]+')':''}</button>`).join('')}</nav>`:''}</header><main class="wrap">${body}</main>`;
   OFF.show(false);app.scrollTop=keep;const nx=app.querySelector('.tabs');if(nx){nx.scrollLeft=tl;const s=nx.querySelector('[aria-selected=true]');if(s&&(s.offsetLeft<nx.scrollLeft||s.offsetLeft+s.offsetWidth>nx.scrollLeft+nx.clientWidth))nx.scrollLeft=s.offsetLeft-24}
